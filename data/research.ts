@@ -6,22 +6,22 @@ export type ResearchInterest = {
 
 export const researchInterests: ResearchInterest[] = [
   {
+    id: "agent-safety",
+    title: "Groups of AI agents",
+    description:
+      "How agents influence each other, who gives in, and how to make sure a good objection gets heard.",
+  },
+  {
+    id: "interpretable-ml",
+    title: "Interpretability",
+    description:
+      "Opening models up to see how they reach an answer, instead of only looking at what they say.",
+  },
+  {
     id: "ml-scientific-discovery",
     title: "Machine learning for scientific discovery",
     description:
       "Applying AI to scientific problems in areas such as neuroscience, healthcare, and space.",
-  },
-  {
-    id: "nlp",
-    title: "Natural Language Processing",
-    description:
-      "Exploring how the algorithms we use can be tuned for better performance, interpretability, and to reduce bias.",
-  },
-  {
-    id: "interpretable-ml",
-    title: "Interpretable ML",
-    description:
-      "Building models and visual tools that make learned decisions inspectable for scientists, analysts, and domain experts.",
   },
 ];
 
@@ -40,13 +40,13 @@ export type FeaturedResearch = {
 };
 
 export const featuredResearch: FeaturedResearch = {
-  statusLabel: "Research · 2024",
+  statusLabel: "Published · IEEE CASE 2026",
   year: 2024,
   title: "Satellite Gateway Placement using ML",
   subtitle:
     "Explainable Geospatial AI for Satellite Ground Station Siting Using LiDAR-Derived Terrain Intelligence",
   longDescription:
-    "This work uses machine learning to predict local obstruction height from open geospatial data, improving on fixed ITU land-use clutter assumptions used in radio propagation and satellite ground-station planning. The project trains interpretable regression models on LiDAR-derived labels and global remote-sensing features, showing that LightGBM can predict clutter height more accurately while remaining efficient and explainable. Results include benchmark comparisons, SHAP-based feature analysis, ablation studies, and international validation to support globally deployable RF planning. This work is pending publication at IEEE CASE.",
+    "This work uses machine learning to predict local obstruction height from open geospatial data, improving on fixed ITU land-use clutter assumptions used in radio propagation and satellite ground-station planning. The project trains interpretable regression models on LiDAR-derived labels and global remote-sensing features, showing that LightGBM can predict clutter height more accurately while remaining efficient and explainable. Results include benchmark comparisons, SHAP-based feature analysis, ablation studies, and international validation to support globally deployable RF planning. Published at IEEE CASE 2026.",
   highlights: [
     "Built a LightGBM-based pipeline to predict representative clutter height from land-cover, terrain, demographic, thermal, and optical geospatial features",
     "Improved over the ITU-R P.452 baseline with 1.79 m MAE and R² = 0.765, reducing error by over 60%",
@@ -66,8 +66,7 @@ export const featuredResearch: FeaturedResearch = {
     "Interpretability",
     "Open-Source",
   ],
-  writeupHref:
-    "https://drive.google.com/file/d/1SlRuOhTpmkgAvjNH19U4-5BH7kl2Yqed/view?usp=sharing",
+  writeupHref: "https://arxiv.org/abs/2607.14127",
   paperPdf: "/research/paper1.pdf",
 };
 
@@ -78,14 +77,65 @@ export type ResearchProject = {
   title: string;
   description: string;
   highlights: string[];
-  projectHref: string;
+  projectHref?: string;
   /** Optional local PDF (poster, slides) in /public/research */
   documentPdf?: string;
   documentLabel?: string;
 };
 
-/** Projects with local PDFs first (most compelling first), then external-link-only. */
+/** Newest work first, then earlier projects with local PDFs. */
 export const researchProjects: ResearchProject[] = [
+  {
+    id: "honors-thesis",
+    organization: "University of Maryland · Honors thesis",
+    date: "2026 — Present",
+    title: "When One Agent Says No",
+    description:
+      "When one AI agent disagrees with its group, does it change anyone's mind, or does it just give up? I give five agents a hard moral question, let them talk, and compare that with thinking it over alone. Then I look inside the model to see whether giving up looks any different from being convinced.",
+    highlights: [
+      "In my first tests with three small models, the one who disagreed gave in 16 times out of 28",
+      "The head count starts to change the answer about three quarters of the way through the model",
+    ],
+    projectHref: "/#thesis",
+  },
+  {
+    id: "verify-or-repair",
+    organization: "University of Maryland · Generative AI Agents",
+    date: "Fall 2026",
+    title: "Should an Agent Check Its Notes or Fix Them?",
+    description:
+      "When a fact changes, an agent's notes go out of date. It can double-check the fact every time someone asks, or rewrite the note once. We built a simulator to find out which is cheaper, and when. With Amelia Harn and Arik Gershman, advised by Prof. Furong Huang.",
+    highlights: [
+      "A simple rule that guesses how often a note will be needed cost 8 to 17% less than the standard rule, on simulated histories it hadn't seen",
+    ],
+    projectHref:
+      "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair",
+  },
+  {
+    id: "realtime-reasoning",
+    organization: "University of Maryland · Machine learning capstone",
+    date: "Fall 2026",
+    title: "When Should an Agent Stop and Think?",
+    description:
+      "An AI agent plays a game about a chicken crossing a busy road. Thinking longer gives better answers, but the cars keep moving while it thinks. With Pranav Panicker and Akash Wudali, advised by Prof. Tom Goldstein.",
+    highlights: [
+      "With the game paused, thinking longer helped by about 13%. Once the cars moved, always thinking longer scored 62% lower than always answering fast",
+    ],
+    projectHref:
+      "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments",
+  },
+  {
+    id: "ucsf-gtps-2026",
+    organization: "Tensor Lab, UCSF",
+    date: "Summer 2026",
+    title: "Finding Patients Like You",
+    description:
+      "Greater trochanteric pain syndrome is a stubborn kind of hip pain. I trained a neural network on records from 14,389 patients to estimate whether the pain will last, and to find the past patients who look most alike. With Nathan Robbins.",
+    highlights: [
+      "Adding what happened to similar patients beat the other methods we tried",
+      "Accepted at the IEEE BIBM 2026 workshop on precision diagnostics, pending publication",
+    ],
+  },
   {
     id: "arl-summer-2025",
     organization: "Army Research Lab",
@@ -240,12 +290,13 @@ export const researchOutputCategories: ResearchOutputCategory[] = [
   {
     id: "publications",
     title: "Publications",
-    description: "Written research and technical reports.",
+    description:
+      "First-author papers. A second one, on finding similar hip pain patients, is accepted at an IEEE BIBM 2026 workshop and coming soon.",
     items: [
       {
         title:
-          "Explainable Geospatial AI for Satellite Ground Station Siting Using LiDAR-Derived Terrain Intelligence (pending publication at IEEE CASE)",
-        href: "/research/paper1.pdf",
+          "Explainable Geospatial AI for Satellite Ground Station Siting Using LiDAR-Derived Terrain Intelligence (IEEE CASE 2026)",
+        href: "https://arxiv.org/abs/2607.14127",
       },
     ],
   },

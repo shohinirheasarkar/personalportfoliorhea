@@ -6,10 +6,16 @@ export type SuggestedQuestion = {
 
 export const suggestedQuestions: SuggestedQuestion[] = [
   {
+    id: "thesis",
+    question: "What is Rhea's thesis about?",
+    placeholderAnswer:
+      "Peer pressure, but for AI. When one agent disagrees with its group, does it change anyone's mind or just give up? In her first tests it gave in 16 times out of 28. There's a cartoon of it on the home page.",
+  },
+  {
     id: "projects",
     question: "What projects has Rhea worked on?",
     placeholderAnswer:
-      "Rhea’s projects span satellite ML (clutter-height modeling, Leo monitoring, airport segmentation), neuroscience (DualStream connectivity, ARL calcium imaging), quantum simulation at LBNL, RL telescope scheduling at UChicago, and this portfolio site—with PDFs and slide decks on the Projects page.",
+      "Lately, AI agents: her honors thesis, when agents should check or fix their notes, and when they should stop and think. Before that: predicting hip pain at UCSF, satellite ML (clutter-height modeling, Leo monitoring, airport segmentation), neuroscience (DualStream connectivity, ARL calcium imaging), quantum simulation at LBNL, RL telescope scheduling at UChicago. Details are on the Projects page.",
   },
   {
     id: "dualstream",
@@ -21,7 +27,7 @@ export const suggestedQuestions: SuggestedQuestion[] = [
     id: "ml-experience",
     question: "What ML experience does Rhea have?",
     placeholderAnswer:
-      "Experience spans PyTorch pipelines, experiment design, scientific datasets (Fermilab, ARL), and applied ML internships. Skills and roles are summarized on the Resume page and throughout Research.",
+      "Software engineering at AWS, research at UCSF, the Army Research Laboratory, Fermilab and Berkeley Lab, and two first-author papers. Skills and roles are summarized on the Resume page and throughout Research.",
   },
   {
     id: "contact",

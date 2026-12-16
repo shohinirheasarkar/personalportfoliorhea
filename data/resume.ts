@@ -11,15 +11,18 @@ export type ExperienceHighlight = {
 export const resumePdfPath = "/resume.pdf";
 
 export const resumeSummary =
-  "Undergraduate at the University of Maryland, majoring in Computer Science with a concentration in Machine Learning and a minor in Statistics. Research experience across several national labs and industry experience at Amazon. Always looking to expand my technical knowledge!";
+  "I study computer science on the machine learning track at the University of Maryland, graduating in May 2027. I've done research at UCSF, the Army Research Laboratory, Fermilab and Berkeley Lab, and I interned at Amazon Web Services. These days I work on AI safety and interpretability.";
 
 export const relevantCoursework: string[] = [
+  "Generative AI Agents (graduate course)",
   "Natural Language Processing",
+  "Intro to Machine Learning",
   "Intro to Artificial Intelligence",
   "Intro to Data Science",
   "Computer Systems",
   "Object Oriented Programming",
   "Algorithms",
+  "Probability & Statistics",
   "Discrete Math",
   "Multivariable Calculus",
   "Linear Algebra",
@@ -27,9 +30,9 @@ export const relevantCoursework: string[] = [
 
 /** Three roles highlighted on the resume page (from homepage timeline). */
 const highlightedExperienceIds = [
-  "umd-app-dev-leo",
-  "arl-2024-2025",
   "amazon-2026",
+  "ucsf-tensorlab",
+  "umd-app-dev-leo",
 ] as const;
 
 function timelineToHighlight(

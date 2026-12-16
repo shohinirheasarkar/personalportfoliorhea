@@ -2,14 +2,13 @@ export const profile = {
   name: "Shohini Rhea Sarkar",
   headline: "Hi, I'm Rhea!",
   subtitle:
-    "I'm an undergraduate at the University of Maryland studying computer science, with interests in machine learning, research, and applied AI.",
+    "I study computer science at the University of Maryland, and I work on AI safety and interpretability.",
   positioning:
-    "I'm currently working on using AI to better understand the brain, assist in exploring space, and improve women's health outcomes. Head to the Projects page to learn more!",
+    "Mostly, I want to know why AI agents do what they do, especially when there's more than one of them. Before that, I used machine learning on brains, satellites, telescopes and hip pain.",
   chips: [
-    "Theoretical AI",
-    "Natural Language Processing",
-    "Research",
-    "Applied AI",
-    "Neuroscience",
+    "AI Safety",
+    "Interpretability",
+    "AI Agents",
+    "Machine Learning for Science",
   ],
 } as const;

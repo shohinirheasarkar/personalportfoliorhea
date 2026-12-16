@@ -8,6 +8,8 @@ export type ProjectCategory =
   | "web-development";
 
 export type ProjectSection =
+  | "agents"
+  | "health"
   | "satellite"
   | "neuroscience"
   | "science"
@@ -42,6 +44,8 @@ export type Project = {
 };
 
 export const projectSectionLabels: Record<ProjectSection, string> = {
+  agents: "AI agents & safety",
+  health: "Healthcare",
   satellite: "Satellite & geospatial",
   neuroscience: "Neuroscience & imaging",
   science: "Scientific computing & astronomy",
@@ -49,6 +53,8 @@ export const projectSectionLabels: Record<ProjectSection, string> = {
 };
 
 export const projectSectionOrder: ProjectSection[] = [
+  "agents",
+  "health",
   "satellite",
   "neuroscience",
   "science",
@@ -57,12 +63,130 @@ export const projectSectionOrder: ProjectSection[] = [
 
 export const projects: Project[] = [
   {
+    slug: "honors-thesis",
+    title: "When One Agent Says No",
+    subtitle: "My honors thesis on peer pressure in groups of AI agents",
+    organization: "University of Maryland · Honors thesis",
+    period: "2026 — Present",
+    description:
+      "Five AI agents get a hard moral question and talk it over. When one of them disagrees, does it change anyone's mind, or does it give up?",
+    longDescription:
+      "I compare what each agent says alone, after talking, and after simply thinking again by itself. Then I look inside the model to see whether giving up looks any different from being convinced.",
+    year: 2026,
+    status: "in-progress",
+    featured: true,
+    section: "agents",
+    category: "research",
+    tags: ["AI Safety", "Interpretability", "AI agents", "Moral reasoning"],
+    techStack: ["Python", "PyTorch", "Transformers"],
+    links: [
+      { label: "See it in action", href: "/#thesis", type: "demo" },
+      {
+        label: "Research plan",
+        href: "https://github.com/shohinirheasarkar/AgentSwarmMorality",
+        type: "repo",
+      },
+    ],
+    highlights: [
+      "In my first tests, the one who disagreed gave in 16 times out of 28",
+      "One \"no\" lowered the chance of going along with the group from 79% to 64%",
+      "An empty line like \"I have thought about this\" worked about as well as a real reason",
+    ],
+    role: "Researcher",
+  },
+  {
+    slug: "verify-or-repair",
+    title: "Should an Agent Check Its Notes or Fix Them?",
+    subtitle: "Alice moved. The agent's notes still say Boston. Now what?",
+    organization: "University of Maryland · Generative AI Agents",
+    period: "Fall 2026",
+    description:
+      "AI agents keep notes so they don't have to look everything up again. When a fact changes, the agent can double-check it every time someone asks, or rewrite the note once.",
+    longDescription:
+      "A simulator replays the same changes and questions under different policies to see which one costs less. A group project with Amelia Harn and Arik Gershman for a graduate course, advised by Prof. Furong Huang.",
+    year: 2026,
+    status: "completed",
+    featured: true,
+    section: "agents",
+    category: "research",
+    tags: ["AI agents", "Memory", "Simulation"],
+    techStack: ["Python", "SQLite"],
+    links: [
+      {
+        label: "Code",
+        href: "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair",
+        type: "repo",
+      },
+    ],
+    highlights: [
+      "Worked on the test scenarios, the scoring and the shared budget for repairs",
+      "A simple rule that guesses how often a note will be needed cost 8 to 17% less than the standard rule, on simulated histories it hadn't seen",
+    ],
+    role: "Researcher",
+  },
+  {
+    slug: "realtime-reasoning",
+    title: "When Should an Agent Stop and Think?",
+    subtitle: "Thinking longer helps, unless the traffic is moving",
+    organization: "University of Maryland · Machine learning capstone",
+    period: "Fall 2026",
+    description:
+      "An AI agent plays Freeway, a game about a chicken crossing a busy road. It can answer right away or take time to think, but the cars don't wait.",
+    longDescription:
+      "We measured how out of date an answer is by the time it arrives, and what that does to the score. With Pranav Panicker and Akash Wudali, advised by Prof. Tom Goldstein.",
+    year: 2026,
+    status: "completed",
+    featured: false,
+    section: "agents",
+    category: "research",
+    tags: ["AI agents", "Reasoning", "Real-time"],
+    techStack: ["Python", "RealtimeGym"],
+    links: [
+      {
+        label: "Code",
+        href: "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments",
+        type: "repo",
+      },
+    ],
+    highlights: [
+      "Built the pipeline that measures how stale each answer is, and ran the analysis",
+      "With the game paused, thinking longer helped by about 13%",
+      "Once the cars kept moving, always thinking longer scored 62% lower than always answering fast",
+    ],
+    role: "Researcher",
+  },
+  {
+    slug: "gtps-patient-similarity",
+    title: "Finding Patients Like You",
+    subtitle: "To guess how one patient will do, look at the most similar ones",
+    organization: "Tensor Lab, UCSF",
+    period: "Summer 2026",
+    description:
+      "Greater trochanteric pain syndrome is a stubborn kind of hip pain. This model reads a patient's health record, estimates whether the pain will last, and finds the past patients who look most alike.",
+    longDescription:
+      "Adding what happened to similar patients beat the other methods we tried, and it gives doctors real cases to look at. The paper, with Nathan Robbins, was accepted at an IEEE BIBM 2026 workshop and is pending publication.",
+    year: 2026,
+    status: "completed",
+    featured: false,
+    section: "health",
+    category: "machine-learning",
+    tags: ["Healthcare", "Patient similarity", "Interpretability"],
+    techStack: ["Python", "PyTorch"],
+    links: [],
+    highlights: [
+      "Trained a neural network on records from 14,389 patients",
+      "Beat autoencoder and metric-learning baselines at predicting whether pain would last",
+      "Accepted at the IEEE BIBM 2026 workshop on precision diagnostics",
+    ],
+    role: "Research Fellow",
+  },
+  {
     slug: "satellite-clutter-height",
     title: "Satellite Gateway Placement using ML",
     subtitle:
       "Predicting local obstruction height from open geospatial data",
     organization: "Amazon Project Leo",
-    period: "2024",
+    period: "Sep 2024 – May 2025",
     description:
       "Machine learning models that predict how tall local obstacles are using open map and land data—helping improve radio planning for satellite ground stations compared with fixed land-use assumptions.",
     longDescription:
@@ -87,8 +211,8 @@ export const projects: Project[] = [
         type: "writeup",
       },
       {
-        label: "Paper (PDF)",
-        href: "/research/paper1.pdf",
+        label: "Paper (arXiv)",
+        href: "https://arxiv.org/abs/2607.14127",
         type: "paper",
       },
     ],
@@ -111,7 +235,7 @@ export const projects: Project[] = [
       "The work compares several model types for parking-status prediction and anomaly detection, then presents results in a dashboard with confidence views, model comparisons, and orbit-behavior graphs.",
     year: 2024,
     status: "completed",
-    featured: true,
+    featured: false,
     section: "satellite",
     category: "machine-learning",
     tags: ["Satellite", "Anomaly detection", "Dashboard", "Machine learning"],
@@ -178,7 +302,7 @@ export const projects: Project[] = [
       "The project uses a dual-timescale model: a shared encoder learns patterns in each neuron’s trace, then splits into a fast stream for neural communication and a slow stream for background or supporting-cell dynamics that may affect the estimate.",
     year: 2026,
     status: "in-progress",
-    featured: true,
+    featured: false,
     section: "neuroscience",
     category: "research",
     tags: [
