@@ -26,11 +26,10 @@ export function ResearchInterests() {
   return (
     <section
       aria-labelledby="research-interests"
-      className="mx-auto w-full max-w-6xl px-6 py-16 md:py-20"
+      className="mx-auto w-full max-w-7xl px-6 lg:px-10 py-16 md:py-20"
     >
       <ResearchSectionHeader
         id="research-interests"
-        eyebrow="Focus areas"
         title="Research interests"
         description="Current areas of interest"
       />
@@ -58,10 +57,10 @@ export function ResearchInterests() {
                 <span className="inline-flex size-10 items-center justify-center rounded-xl border border-white/70 bg-white/50 text-neutral-700 backdrop-blur-sm transition-colors group-hover:bg-white/75">
                   <Icon className="size-5" strokeWidth={1.6} aria-hidden />
                 </span>
-                <h3 className="mt-4 font-heading text-lg leading-snug tracking-tight text-neutral-900 dark:text-neutral-50">
+                <h3 className="mt-4 font-heading text-3xl leading-[1.12] text-neutral-900 dark:text-neutral-50">
                   {interest.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                <p className="mt-2 text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
                   {interest.description}
                 </p>
               </article>
