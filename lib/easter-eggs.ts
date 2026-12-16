@@ -16,7 +16,7 @@ export const SECRET_WORD = "rhea";
 export const HEADSHOT_CAPTIONS = [
   "Hi — thanks for stopping by!",
   "Currently caffeinated and curious.",
-  "Ask me about satellites or calcium traces.",
+  "Ask me whether a hot dog is a sandwich.",
   "Sunday lilies are on the Art page.",
   "⌘K opens the command palette.",
 ] as const;

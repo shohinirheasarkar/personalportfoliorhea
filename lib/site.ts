@@ -13,13 +13,13 @@ function getSiteUrl(): string {
 
 export const siteConfig = {
   name: "Shohini Rhea Sarkar",
-  title: "Shohini Rhea Sarkar — ML, Research & Applied AI",
+  title: "Shohini Rhea Sarkar | AI Safety & Interpretability",
   description:
-    "CS undergraduate portfolio focused on machine learning, research, and applied artificial intelligence.",
+    "I study computer science at the University of Maryland and work on AI safety, interpretability and AI agents.",
   url: getSiteUrl(),
   email: "shohinirheasarkar@gmail.com",
   location: "United States",
-  tagline: "Building models, studying systems, and shipping applied AI.",
+  tagline: "Figuring out why AI agents do what they do.",
 } as const;
 
 export type NavItem = {
