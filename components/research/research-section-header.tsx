@@ -14,7 +14,6 @@ type ResearchSectionHeaderProps = {
 
 export function ResearchSectionHeader({
   id,
-  eyebrow,
   title,
   description,
   className,
@@ -30,16 +29,11 @@ export function ResearchSectionHeader({
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }}
       className={cn("max-w-2xl space-y-3", className)}
     >
-      {eyebrow ? (
-        <p className="font-mono text-xs uppercase tracking-[0.24em] text-neutral-500">
-          {eyebrow}
-        </p>
-      ) : null}
-      <h2 className="font-heading text-2xl tracking-tight text-neutral-900 dark:text-neutral-50 md:text-3xl">
+      <h2 className="font-heading text-4xl text-foreground md:text-5xl">
         {title}
       </h2>
       {description ? (
-        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 md:text-base">
+        <p className="text-lg leading-relaxed text-foreground/80">
           {description}
         </p>
       ) : null}

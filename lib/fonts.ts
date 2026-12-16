@@ -1,25 +1,22 @@
-import { DM_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
+import { Josefin_Sans, Jost, Playfair_Display } from "next/font/google";
 
-export const dmSans = DM_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+/** Body text: geometric and easy to read at small sizes. */
+export const jost = Jost({ variable: "--font-sans", subsets: ["latin"] });
 
-export const fraunces = Fraunces({
+/** Big titles and sideways labels. */
+export const josefin = Josefin_Sans({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
-export const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+/** Small serif subheads. */
+export const playfair = Playfair_Display({
+  variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 export const fontVariables = [
-  dmSans.variable,
-  fraunces.variable,
-  jetbrainsMono.variable,
+  jost.variable,
+  josefin.variable,
+  playfair.variable,
 ].join(" ");

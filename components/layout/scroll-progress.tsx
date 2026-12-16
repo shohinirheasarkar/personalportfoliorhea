@@ -16,13 +16,8 @@ export function ScrollProgress() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] origin-left"
-      style={{
-        scaleX,
-        backgroundImage: "var(--fx-rainbow-gradient)",
-        backgroundSize: "var(--fx-rainbow-size)",
-        animation: "fx-rainbow-shift var(--fx-rainbow-duration) linear infinite",
-      }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-crayon-orange"
+      style={{ scaleX }}
     />
   );
 }
