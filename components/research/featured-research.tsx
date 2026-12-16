@@ -21,7 +21,7 @@ export function FeaturedResearch() {
       <ResearchSectionHeader
         id="featured-research"
         eyebrow="Spotlight"
-        title="Featured research project"
+        title="Published paper"
         description="Interpretable geospatial machine learning for satellite ground-station and RF planning."
       />
 
@@ -82,7 +82,7 @@ export function FeaturedResearch() {
                   className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
                 >
                   <FileText className="size-3.5" aria-hidden />
-                  Project write-up
+                  Read the paper
                   <ArrowUpRight className="size-3.5" aria-hidden />
                 </Link>
               </div>

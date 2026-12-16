@@ -4,9 +4,9 @@ import { useReducedMotion } from "framer-motion";
 
 import { Reveal } from "@/components/reveal";
 import {
-  BrainCircuit,
   Microscope,
   ScanSearch,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 const interestIcons: Record<string, LucideIcon> = {
   "ml-scientific-discovery": Microscope,
-  nlp: BrainCircuit,
+  "agent-safety": UsersRound,
   "interpretable-ml": ScanSearch,
 };
 

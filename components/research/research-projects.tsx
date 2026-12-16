@@ -19,7 +19,7 @@ export function ResearchProjects() {
         id="research-projects"
         eyebrow="More work"
         title="Research projects"
-        description="Internships and collaborations across neuroscience, satellite systems, quantum simulation, and observational astronomy."
+        description="My thesis and agent projects first, then the brains, satellites, qubits and telescopes."
       />
 
       <ul className="mt-10 space-y-6">
@@ -71,15 +71,18 @@ export function ResearchProjects() {
                   </ul>
 
                   <div className="flex flex-wrap gap-2 pt-1">
-                    <Link
-                      href={project.projectHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
-                    >
-                      View project
-                      <ArrowUpRight className="size-3.5" aria-hidden />
-                    </Link>
+                    {project.projectHref ? (
+                      <Link
+                        href={project.projectHref}
+                        {...(project.projectHref.startsWith("/")
+                          ? {}
+                          : { target: "_blank", rel: "noopener noreferrer" })}
+                        className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
+                      >
+                        View project
+                        <ArrowUpRight className="size-3.5" aria-hidden />
+                      </Link>
+                    ) : null}
                     {project.documentPdf ? (
                       <Link
                         href={project.documentPdf}
