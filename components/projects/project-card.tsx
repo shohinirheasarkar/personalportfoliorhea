@@ -8,8 +8,10 @@ import {
   ExternalLink,
   FileText,
   Globe,
+  HeartPulse,
   Play,
   Rocket,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -43,6 +45,18 @@ const sectionVisual: Record<
   ProjectSection,
   { Icon: LucideIcon; stripe: string; iconBg: string; iconColor: string }
 > = {
+  agents: {
+    Icon: UsersRound,
+    stripe: "bg-gradient-to-b from-violet-400 via-purple-400 to-pink-400",
+    iconBg: "bg-pink-500/15 border-pink-400/30",
+    iconColor: "text-pink-600 dark:text-pink-300",
+  },
+  health: {
+    Icon: HeartPulse,
+    stripe: "bg-gradient-to-b from-rose-400 via-pink-300 to-amber-300",
+    iconBg: "bg-rose-500/15 border-rose-400/30",
+    iconColor: "text-rose-600 dark:text-rose-300",
+  },
   satellite: {
     Icon: Rocket,
     stripe: "bg-gradient-to-b from-cyan-400 via-sky-400 to-violet-400",
