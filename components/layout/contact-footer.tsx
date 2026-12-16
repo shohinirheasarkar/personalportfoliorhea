@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { PeekingAgent } from "@/components/paper/agent-face";
+import { Reveal } from "@/components/reveal";
 import { Check, Copy } from "lucide-react";
 import { useCallback, useState } from "react";
 
@@ -13,6 +13,7 @@ import {
   LinkedInIcon,
 } from "@/components/icons/social-icons";
 import { contactLinks, siteConfig } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 const iconMap = {
   GitHub: GitHubIcon,
@@ -38,18 +39,22 @@ function CopyEmailButton({ email }: { email: string }) {
     <motion.button
       type="button"
       onClick={copyEmail}
+      whileHover={prefersReducedMotion ? undefined : { y: -2 }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-      className="font-heading inline-flex cursor-pointer items-center gap-2.5 self-start bg-[#22262b] px-6 pb-3.5 pt-4 text-lg leading-none text-[#fcf8ea] transition-colors hover:bg-[#fcf8ea] hover:text-[#22262b] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#22262b]"
+      className={cn(
+        "mt-8 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/45 px-4 py-2 text-sm font-medium text-neutral-800 shadow-sm backdrop-blur-md transition-colors dark:border-white/15 dark:bg-white/10 dark:text-neutral-200",
+        "hover:bg-white/65 hover:text-neutral-900 dark:hover:bg-white/15 dark:hover:text-neutral-50",
+      )}
       aria-label={copied ? "Email copied" : "Copy email address"}
     >
       {copied ? (
         <>
-          <Check className="-mt-1 size-5" aria-hidden />
+          <Check className="size-4 text-emerald-600" aria-hidden />
           Copied!
         </>
       ) : (
         <>
-          <Copy className="-mt-1 size-5" aria-hidden />
+          <Copy className="size-4 opacity-70" aria-hidden />
           Copy email
         </>
       )}
@@ -57,54 +62,90 @@ function CopyEmailButton({ email }: { email: string }) {
   );
 }
 
-export function ContactFooter() {
-  const year = new Date().getFullYear();
+type ContactLinkProps = {
+  label: keyof typeof iconMap;
+  href: string;
+  external: boolean;
+  index: number;
+};
+
+function ContactLink({ label, href, external, index }: ContactLinkProps) {
+  const Icon = iconMap[label];
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <footer className="mt-auto">
-      <div
-        className="relative overflow-hidden bg-crayon-mustard text-[#22262b]"
-        style={{ backgroundImage: "url(/paper/wall.webp)", backgroundSize: "cover" }}
+    <Reveal as="li" delay={index * 0.05} distance={8}>
+      <Link
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+        className="group flex flex-col items-center gap-2.5"
       >
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 pt-16 lg:grid-cols-2 lg:px-10 lg:pt-20">
-          <div className="relative z-10 pb-2 lg:pb-20">
-            <h2 className="font-heading text-6xl uppercase leading-none lg:text-[5.25rem]">
-              Reach out!
-            </h2>
-            <p className="mt-5 max-w-md text-xl leading-relaxed">
-              I&apos;m always happy to talk about my research, and I&apos;m open to
-              new opportunities.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
-              <CopyEmailButton email={siteConfig.email} />
-              <ul className="flex flex-wrap gap-x-7 gap-y-3">
-                {contactLinks.map((link) => {
-                  const Icon = iconMap[link.label];
-                  return (
-                    <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        target={link.external ? "_blank" : undefined}
-                        rel={link.external ? "noopener noreferrer" : undefined}
-                        className="inline-flex items-center gap-2 py-2 text-lg underline decoration-2 underline-offset-6 hover:decoration-4"
-                      >
-                        <Icon className="size-5" />
-                        {link.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-          <PeekingAgent className="relative min-h-[15rem] sm:min-h-[19rem]" />
-        </div>
-      </div>
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap justify-between gap-x-8 gap-y-1 px-6 py-6 text-foreground/75 lg:px-10">
-        <p>
+        <motion.span
+          className={cn(
+            "flex size-12 items-center justify-center rounded-2xl border border-white/75 bg-white/50 text-neutral-700 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-neutral-200",
+            "transition-colors group-hover:border-white group-hover:bg-white/80 group-hover:text-neutral-900 dark:group-hover:bg-white/15 dark:group-hover:text-neutral-50",
+          )}
+          whileHover={
+            prefersReducedMotion
+              ? undefined
+              : { y: -4, scale: 1.06, transition: { duration: 0.2 } }
+          }
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+        >
+          <Icon className="size-5" />
+        </motion.span>
+        <span className="text-sm font-medium text-neutral-600 transition-colors group-hover:text-neutral-900 dark:text-neutral-400 dark:group-hover:text-neutral-100">
+          {label}
+        </span>
+      </Link>
+    </Reveal>
+  );
+}
+
+export function ContactFooter() {
+  const year = new Date().getFullYear();
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <footer className="mt-auto px-6 pb-10 pt-16 md:pt-20">
+      <div className="mx-auto w-full max-w-xl">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-8%" }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] as const }}
+          className="fx-glass fx-glass--card rounded-3xl px-8 py-12 text-center sm:px-10 sm:py-14"
+        >
+          <h2 className="font-heading text-4xl tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-5xl">
+            Reach out!
+          </h2>
+          <p className="mx-auto mt-3 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
+            I&apos;m always happy to discuss my research, and I am open to new
+            opportunities.
+          </p>
+
+          <ul className="mt-10 flex flex-wrap items-start justify-center gap-8 sm:gap-10">
+            {contactLinks.map((link, index) => (
+              <ContactLink
+                key={link.label}
+                label={link.label}
+                href={link.href}
+                external={link.external}
+                index={index}
+              />
+            ))}
+          </ul>
+
+          <CopyEmailButton email={siteConfig.email} />
+        </motion.div>
+
+        <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 dark:text-neutral-500">
+          ⌘K to jump · type &ldquo;rhea&rdquo; · Konami ↑↑↓↓←→→←BA
+        </p>
+        <p className="mt-2 text-center font-mono text-xs text-neutral-400 dark:text-neutral-500">
           © {year} {siteConfig.name}
         </p>
-        <p>Press ⌘K to jump around, or type “rhea”</p>
       </div>
     </footer>
   );

@@ -101,10 +101,10 @@ export function DropdownMenu({
         aria-controls={`${menuId}-menu`}
         onClick={handleTriggerClick}
         className={cn(
-          "inline-flex items-center gap-1 px-3.5 py-2 text-[17px] transition-colors",
+          "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-all duration-200",
           isGroupActive
-            ? "fx-nav-link-active font-medium text-foreground"
-            : "text-foreground/75 hover:text-foreground",
+            ? "fx-nav-link-active font-semibold text-neutral-900 dark:text-neutral-50"
+            : "font-medium text-neutral-600 hover:bg-white/40 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/8 dark:hover:text-neutral-50",
         )}
       >
         {label}
@@ -159,10 +159,10 @@ export function DropdownMenu({
                         href={item.href}
                         onClick={() => setOpen(false)}
                         className={cn(
-                          "block px-3 py-2 text-base transition-colors",
+                          "block rounded-xl px-3 py-2 text-sm transition-colors",
                           isActive
                             ? "font-bold text-neutral-900"
-                            : "font-medium text-neutral-700 hover:bg-muted hover:text-neutral-900",
+                            : "font-medium text-neutral-700 hover:bg-white/55 hover:text-neutral-900",
                         )}
                       >
                         {item.label}

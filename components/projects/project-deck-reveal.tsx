@@ -291,7 +291,7 @@ export function ProjectDeckStage({
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4 }}
         onClick={onSkip}
-        className="mx-auto mt-8 block text-base text-foreground/80 underline-offset-2 hover:text-neutral-800 hover:underline dark:text-neutral-400 dark:hover:text-neutral-200"
+        className="mx-auto mt-8 block text-xs text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline dark:text-neutral-400 dark:hover:text-neutral-200"
       >
         Skip animation
       </motion.button>
@@ -398,20 +398,15 @@ export function OrganizedProjectGrids({
             <div
               key={section}
               id={`projects-section-${section}`}
-              className="grid scroll-mt-28 gap-x-10 border-t border-foreground/25 pt-8 lg:grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)]"
+              className="scroll-mt-28"
             >
               <motion.h3
                 {...motionProps(cardIndex)}
-                className="font-heading mb-6 text-3xl text-foreground"
+                className="mb-6 font-heading text-xl tracking-tight text-neutral-800 dark:text-neutral-100 md:text-2xl"
               >
                 {projectSectionLabels[section]}
               </motion.h3>
-              <div
-                className={cn(
-                  "grid gap-6",
-                  sectionProjects.length > 1 && "md:grid-cols-2",
-                )}
-              >
+              <div className={gridClass(false)}>
                 {sectionProjects.map((project) => {
                   const idx = cardIndex++;
                   return (

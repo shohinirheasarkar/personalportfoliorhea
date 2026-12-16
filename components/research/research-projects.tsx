@@ -13,10 +13,11 @@ export function ResearchProjects() {
   return (
     <section
       aria-labelledby="research-projects"
-      className="mx-auto w-full max-w-7xl px-6 lg:px-10 py-12 md:py-16"
+      className="mx-auto w-full max-w-6xl px-6 py-12 md:py-16"
     >
       <ResearchSectionHeader
         id="research-projects"
+        eyebrow="More work"
         title="Research projects"
         description="My thesis and agent projects first, then the brains, satellites, qubits and telescopes."
       />
@@ -46,11 +47,11 @@ export function ResearchProjects() {
                     </p>
                   </div>
 
-                  <h3 className="font-heading text-3xl leading-[1.12] text-neutral-900 dark:text-neutral-50">
+                  <h3 className="font-heading text-xl tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-2xl">
                     {project.title}
                   </h3>
 
-                  <p className="text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                     {project.description}
                   </p>
 
@@ -58,7 +59,7 @@ export function ResearchProjects() {
                     {project.highlights.map((item) => (
                       <li
                         key={item}
-                        className="flex gap-2 text-base leading-relaxed text-neutral-600 dark:text-neutral-300"
+                        className="flex gap-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300"
                       >
                         <span
                           className="mt-2 size-1 shrink-0 rounded-full bg-neutral-400"

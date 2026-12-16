@@ -22,10 +22,11 @@ export function ResearchOutputs() {
   return (
     <section
       aria-labelledby="research-outputs"
-      className="mx-auto w-full max-w-7xl px-6 lg:px-10 pb-24 pt-4 md:pb-28"
+      className="mx-auto w-full max-w-6xl px-6 pb-24 pt-4 md:pb-28"
     >
       <ResearchSectionHeader
         id="research-outputs"
+        eyebrow="Scholarly output"
         title="Publications, posters & presentations"
         description="An archive of my work!"
       />
@@ -51,10 +52,10 @@ export function ResearchOutputs() {
                   <Icon className="size-5" strokeWidth={1.6} aria-hidden />
                 </span>
 
-                <h3 className="mt-5 font-heading text-3xl leading-[1.12] text-neutral-900 dark:text-neutral-50">
+                <h3 className="mt-5 font-heading text-xl tracking-tight text-neutral-900 dark:text-neutral-50">
                   {category.title}
                 </h3>
-                <p className="mt-2 text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                   {category.description}
                 </p>
 
