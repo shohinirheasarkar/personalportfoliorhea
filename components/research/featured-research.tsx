@@ -16,10 +16,11 @@ export function FeaturedResearch() {
   return (
     <section
       aria-labelledby="featured-research"
-      className="mx-auto w-full max-w-7xl px-6 lg:px-10 py-4 md:py-8"
+      className="mx-auto w-full max-w-6xl px-6 py-4 md:py-8"
     >
       <ResearchSectionHeader
         id="featured-research"
+        eyebrow="Spotlight"
         title="Published paper"
         description="Interpretable geospatial machine learning for satellite ground-station and RF planning."
       />
@@ -46,7 +47,7 @@ export function FeaturedResearch() {
               </div>
 
               <div>
-                <h3 className="font-heading text-3xl leading-[1.12] text-neutral-900 dark:text-neutral-50">
+                <h3 className="font-heading text-2xl tracking-tight text-neutral-900 dark:text-neutral-50 md:text-3xl">
                   {project.title}
                 </h3>
                 <p className="mt-2 text-sm font-medium leading-snug text-neutral-600 dark:text-neutral-300 md:text-base">
@@ -54,7 +55,7 @@ export function FeaturedResearch() {
                 </p>
               </div>
 
-              <p className="text-base leading-relaxed text-neutral-600 dark:text-neutral-300 md:text-base">
+              <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 md:text-base">
                 {project.longDescription}
               </p>
 
@@ -62,7 +63,7 @@ export function FeaturedResearch() {
                 {project.highlights.map((highlight) => (
                   <li
                     key={highlight}
-                    className="flex gap-2 text-base text-neutral-600 dark:text-neutral-300"
+                    className="flex gap-2 text-sm text-neutral-600 dark:text-neutral-300"
                   >
                     <span
                       className="mt-2 size-1.5 shrink-0 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400"

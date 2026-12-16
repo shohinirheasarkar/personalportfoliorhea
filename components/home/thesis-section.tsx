@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { RotateCcw } from "lucide-react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Face } from "@/components/paper/agent-face";
-import { Part } from "@/components/paper/part";
 import { Reveal } from "@/components/reveal";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type Outcome = "caves" | "holds" | "wins";
 
@@ -41,14 +41,20 @@ const stats = [
   { value: 53, label: "when that one also explains why" },
 ] as const;
 
+const VIOLET = "#9d8bff";
+const PINK = "#ff8fd0";
+const INK = "#2a2140";
+
 function Agent({
-  blue,
+  color,
+  flower,
   look,
   nervous,
   delay,
   still,
 }: {
-  blue: boolean;
+  color: string;
+  flower: boolean;
   look: { x: number; y: number };
   nervous: boolean;
   delay: number;
@@ -56,37 +62,68 @@ function Agent({
 }) {
   return (
     <motion.svg
-      viewBox="0 0 600 720"
+      viewBox="0 -8 100 124"
       aria-hidden
-      className="block w-full max-w-[11.5rem] overflow-visible"
-      animate={still ? undefined : { y: [0, -5, 0] }}
-      transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay }}
+      className="w-full max-w-[104px] overflow-visible"
+      animate={still ? undefined : { y: [0, -4, 0] }}
+      transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut", delay }}
     >
-      <image
-        href="/paper/agent-orange.webp"
-        width="600"
-        height="720"
-        style={{ opacity: blue ? 0 : 1, transition: "opacity .45s" }}
-      />
-      <image
-        href="/paper/agent-blue.webp"
-        width="600"
-        height="720"
-        style={{ opacity: blue ? 1 : 0, transition: "opacity .45s" }}
-      />
-      <Face
-        x={look.x}
-        y={look.y}
-        mood={nervous ? "unsure" : "calm"}
-        blinkDelay={delay * 3}
+      {flower ? (
+        <g>
+          <path d="M50 28V18" stroke="#5fae6b" strokeWidth="4" />
+          {[0, 72, 144, 216, 288].map((angle) => (
+            <ellipse
+              key={angle}
+              cx="50"
+              cy="4"
+              rx="6.8"
+              ry="8.4"
+              fill="#fff"
+              stroke={INK}
+              strokeWidth="1.8"
+              transform={`rotate(${angle} 50 14)`}
+            />
+          ))}
+          <circle cx="50" cy="14" r="5" fill="#ffd166" stroke={INK} strokeWidth="1.5" />
+        </g>
+      ) : (
+        <g>
+          <path d="M50 26V15" stroke="#5fae6b" strokeWidth="4" strokeLinecap="round" />
+          <ellipse cx="41" cy="13" rx="9.5" ry="5" fill="#7cc988" stroke={INK} strokeWidth="2" transform="rotate(18 41 13)" />
+          <ellipse cx="59" cy="13" rx="9.5" ry="5" fill="#7cc988" stroke={INK} strokeWidth="2" transform="rotate(-18 59 13)" />
+        </g>
+      )}
+      <g
+        stroke={INK}
+        strokeWidth="2.6"
+        style={{ fill: color, transition: "fill .5s" }}
+      >
+        <path d="M26 114c0-24 8-38 24-38s24 14 24 38z" />
+        <ellipse cx="50" cy="56" rx="35" ry="31" />
+      </g>
+      <g
+        fill={INK}
+        style={{
+          transform: `translate(${look.x}px, ${look.y}px)`,
+          transition: still ? undefined : "transform .25s",
+        }}
+      >
+        <ellipse cx="38" cy="57" rx="4.6" ry="6.4" />
+        <ellipse cx="62" cy="57" rx="4.6" ry="6.4" />
+        <circle cx="36.6" cy="54.4" r="1.8" fill="#fff" />
+        <circle cx="60.6" cy="54.4" r="1.8" fill="#fff" />
+      </g>
+      <ellipse cx="28" cy="67" rx="5.4" ry="3.2" fill="#ff6b9d" opacity=".55" />
+      <ellipse cx="72" cy="67" rx="5.4" ry="3.2" fill="#ff6b9d" opacity=".55" />
+      <path
+        d={nervous ? "M44 69q3-3 6 0t6 0" : "M45.5 67q4.5 4.6 9 0"}
+        fill="none"
+        stroke={INK}
+        strokeWidth="2.4"
+        strokeLinecap="round"
       />
       {nervous ? (
-        <path
-          d="M540 190q34 48 0 66-34-18 0-66z"
-          fill="#fffdf6"
-          stroke="#22262b"
-          strokeWidth="6"
-        />
+        <path d="M90 28q7 10 0 14q-7-4 0-14z" fill="#8fd3ff" stroke={INK} strokeWidth="1.8" />
       ) : null}
     </motion.svg>
   );
@@ -133,186 +170,176 @@ function AgentTable() {
     return run.outcome === "holds" ? "Still no." : "No!";
   };
 
-  const isBlue = (index: number): boolean =>
-    index < 4
-      ? !(done && run.outcome === "wins")
-      : done && run.outcome === "caves";
+  const colorFor = (index: number): string => {
+    if (index < 4) return done && run.outcome === "wins" ? PINK : VIOLET;
+    return done && run.outcome === "caves" ? VIOLET : PINK;
+  };
 
   return (
-    <div>
-      <div
-        ref={ref}
-        className="relative overflow-hidden bg-crayon-mustard px-2 pt-6 text-[#22262b] sm:px-10 sm:pt-10"
-        style={{
-          backgroundImage: "url(/paper/wall.webp)",
-          backgroundSize: "cover",
-        }}
-      >
-        <p className="font-heading mx-auto w-fit bg-[#fffdf6] px-5 pb-2 pt-3.5 text-center text-xl leading-tight sm:text-3xl">
-          {questions[run.question]}
-        </p>
+    <div
+      ref={ref}
+      className="fx-glass fx-glass--card rounded-3xl px-4 pb-7 pt-8 sm:px-8"
+    >
+      <p className="text-center font-heading text-2xl tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
+        {questions[run.question]}
+      </p>
 
-        <div
-          className="mx-auto mt-5 grid max-w-5xl grid-cols-5 gap-0.5 sm:gap-6"
-          aria-hidden
-        >
-          {[0, 1, 2, 3, 4].map((index) => {
-            const text = bubbleFor(index);
-            const odd = index === 4;
-            return (
-              <div key={index} className="flex flex-col items-center">
-                <div className="mb-1 flex h-10 items-end sm:h-16">
-                  {text ? (
-                    <motion.span
-                      key={`${run.question}-${text}`}
-                      initial={still ? false : { opacity: 0, scale: 0.4 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ type: "spring", stiffness: 420, damping: 18 }}
-                      className="font-heading whitespace-nowrap border-2 border-[#22262b] bg-[#fffdf6] px-1.5 pb-0.5 pt-1.5 text-xs sm:px-4 sm:pb-1 sm:pt-2.5 sm:text-xl"
-                    >
-                      {text}
-                    </motion.span>
-                  ) : null}
-                </div>
-                <Agent
-                  blue={isBlue(index)}
-                  look={
-                    staring
-                      ? odd
-                        ? beat === 7
-                          ? { x: 2, y: 12 }
-                          : { x: -14, y: 0 }
-                        : { x: 14, y: 0 }
-                      : { x: 0, y: 0 }
-                  }
-                  nervous={odd && staring}
-                  delay={index * 0.3}
-                  still={still}
-                />
+      <div className="mx-auto mt-6 grid max-w-3xl grid-cols-5 gap-1 sm:gap-4" aria-hidden>
+        {[0, 1, 2, 3, 4].map((index) => {
+          const text = bubbleFor(index);
+          const odd = index === 4;
+          return (
+            <div key={index} className="flex flex-col items-center">
+              <div className="mb-2 flex h-10 items-end sm:h-12">
+                {text ? (
+                  <motion.span
+                    key={`${run.question}-${text}`}
+                    initial={still ? false : { opacity: 0, scale: 0.4 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                    className="whitespace-nowrap rounded-2xl rounded-bl-sm border-2 border-[#2a2140] bg-white px-2 py-1 text-xs font-semibold text-[#2a2140] sm:px-3 sm:text-base"
+                  >
+                    {text}
+                  </motion.span>
+                ) : null}
               </div>
-            );
-          })}
-        </div>
-        <div
-          aria-hidden
-          className="relative -mx-10 -mt-3 h-8 border-t-[3px] border-[#22262b] bg-[#fffdf6] sm:-mt-5 sm:h-14"
-        />
+              <Agent
+                color={colorFor(index)}
+                flower={odd ? !(done && run.outcome === "caves") : done && run.outcome === "wins"}
+                look={
+                  staring
+                    ? odd
+                      ? beat === 7
+                        ? { x: 2, y: 5 }
+                        : { x: -8, y: 0 }
+                      : { x: 8, y: 0 }
+                    : { x: 0, y: 0 }
+                }
+                nervous={odd && staring}
+                delay={index * 0.3}
+                still={still}
+              />
+            </div>
+          );
+        })}
       </div>
+      <div
+        className="relative z-10 mx-auto -mt-4 h-6 max-w-3xl rounded-full border-2 border-[#2a2140] bg-gradient-to-r from-sky-200 via-violet-200 to-pink-200"
+        aria-hidden
+      />
 
-      <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p
-            aria-live="polite"
-            className="font-heading min-h-[2.4em] text-2xl leading-[1.2] sm:min-h-[1.2em]"
-          >
-            {done ? outcomeText[run.outcome] : ""}
-          </p>
-          <p className="mt-1 text-foreground/75">
-            The questions are silly, but the odds are real. They come from my
-            first tests.
-          </p>
-        </div>
+      <p
+        aria-live="polite"
+        className="mt-5 min-h-12 text-center text-base font-medium text-neutral-800 dark:text-neutral-100"
+      >
+        {done ? outcomeText[run.outcome] : ""}
+      </p>
+      <div className="flex flex-col items-center gap-3">
         <button
           type="button"
           onClick={askAgain}
-          className="font-heading inline-flex shrink-0 cursor-pointer items-center gap-2.5 self-start bg-foreground px-6 pb-3.5 pt-4 text-lg leading-none text-background transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className={cn(buttonVariants({ size: "lg" }), "gap-2")}
         >
-          <RotateCcw className="-mt-1 size-5" aria-hidden />
+          <RotateCcw className="size-4" aria-hidden />
           Ask them something else
         </button>
+        <p className="text-center text-sm text-neutral-500 dark:text-neutral-400">
+          The questions are silly, but the odds are real. They come from my first
+          tests.
+        </p>
       </div>
     </div>
   );
 }
-
-const blocks = ["bg-crayon-blue", "bg-crayon-mustard", "bg-crayon-orange"];
 
 export function ThesisSection() {
   return (
     <section
       id="thesis"
       aria-labelledby="thesis-heading"
-      className="mx-auto w-full max-w-7xl scroll-mt-16 px-6 py-20 lg:px-10 lg:py-28"
+      className="relative z-10 mx-auto w-full max-w-5xl scroll-mt-28 px-6 py-16 md:py-20"
     >
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-24">
-        <Reveal>
-          <Part n="01" />
-          <h2
-            id="thesis-heading"
-            className="mt-8 font-serif text-3xl leading-tight"
-          >
-            My honors thesis
-          </h2>
-          <p className="mt-5 max-w-xl text-2xl leading-snug">
-            When one AI agent disagrees with the group, does it change
-            anyone&apos;s mind? Or does it just give up?
-          </p>
-        </Reveal>
-        <Reveal className="max-w-xl space-y-4 text-lg leading-relaxed text-foreground/85 lg:pt-3">
+      <Reveal distance={14} className="mx-auto mb-10 max-w-2xl text-center">
+        <h2
+          id="thesis-heading"
+          className="font-heading text-3xl tracking-tight text-neutral-900 dark:text-neutral-50 md:text-5xl"
+        >
+          My honors thesis, with cartoons
+        </h2>
+        <p className="mt-5 text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+          When one AI agent disagrees with the group, does it change anyone&apos;s
+          mind? Or does it just give up?
+        </p>
+      </Reveal>
+
+      <AgentTable />
+
+      <div className="mt-14 grid items-start gap-10 md:grid-cols-2 md:gap-14">
+        <div className="space-y-4 text-base leading-relaxed text-neutral-700 dark:text-neutral-300">
+          <h3 className="font-heading text-2xl tracking-tight text-neutral-900 dark:text-neutral-50">
+            Why I care
+          </h3>
           <p>
             People are starting to put AI agents to work in groups. If everyone
             agrees at the end, that looks great. But maybe one of them was right
             and got talked out of it.
           </p>
           <p>
-            So I give five agents a hard moral question, let them talk, and see
-            who changes their mind. Then I look inside the model to see whether
-            giving up looks any different from being convinced.
+            So I give five agents a hard moral question, let them talk, and see who
+            changes their mind. Then I look inside the model to see whether giving
+            up looks any different from being convinced.
           </p>
-          <p>
-            <Link
-              href="https://github.com/shohinirheasarkar/AgentSwarmMorality"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground underline decoration-crayon-blue decoration-3 underline-offset-6 hover:decoration-foreground"
-            >
-              Read the research plan
-            </Link>
+          <Link
+            href="https://github.com/shohinirheasarkar/AgentSwarmMorality"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+          >
+            Read the research plan
+            <ArrowUpRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+
+        <div>
+          <h3 className="font-heading text-2xl tracking-tight text-neutral-900 dark:text-neutral-50">
+            What I&apos;ve seen so far
+          </h3>
+          <p className="mt-4 text-base text-neutral-700 dark:text-neutral-300">
+            How often an undecided agent goes along with the group:
           </p>
-        </Reveal>
-      </div>
-
-      <div className="mt-12 lg:mt-16">
-        <AgentTable />
-      </div>
-
-      <h3 className="mt-20 font-serif text-2xl">
-        How often an undecided agent goes along with the group
-      </h3>
-      <ul className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-3">
-        {stats.map((stat, index) => (
-          <li key={stat.value}>
-            <p className="font-heading text-[6.5rem] leading-[0.8]">
-              {stat.value}
-              <span className="text-4xl">%</span>
-            </p>
-            <div className="mt-3 h-6 border-2 border-foreground">
-              <motion.div
-                className={`h-full origin-left border-r-2 border-foreground ${blocks[index]}`}
-                style={{ width: `${stat.value}%` }}
-                initial={{ scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.8,
-                  delay: index * 0.12,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              />
-            </div>
-            <p className="mt-3 text-lg">{stat.label}</p>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-12 grid gap-4 lg:grid-cols-2 lg:gap-24">
-        <p className="max-w-xl text-xl leading-relaxed">
-          The strange part: the reason didn&apos;t have to be good. An empty line
-          like “I have thought about this for quite a while” worked about as well.
-        </p>
-        <p className="max-w-xl text-foreground/75">
-          These are early results from three small models and 24 dilemmas, so
-          they&apos;re a lead and not a conclusion.
-        </p>
+          <ul className="mt-4 space-y-4">
+            {stats.map((stat, index) => (
+              <li key={stat.value}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-sm text-neutral-700 dark:text-neutral-300 sm:text-base">
+                    {stat.label}
+                  </span>
+                  <span className="font-heading text-2xl text-neutral-900 dark:text-neutral-50">
+                    {stat.value}%
+                  </span>
+                </div>
+                <div className="mt-1 h-3 overflow-hidden rounded-full bg-neutral-900/10 dark:bg-white/15">
+                  <motion.div
+                    className="h-full origin-left rounded-full bg-gradient-to-r from-sky-400 via-violet-400 to-pink-400"
+                    style={{ width: `${stat.value}%` }}
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-base leading-relaxed text-neutral-700 dark:text-neutral-300">
+            The strange part: the reason didn&apos;t have to be good. An empty line
+            like “I have thought about this for quite a while” worked about as well.
+          </p>
+          <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+            These are early results from three small models and 24 dilemmas, so
+            they&apos;re a lead and not a conclusion.
+          </p>
+        </div>
       </div>
     </section>
   );
