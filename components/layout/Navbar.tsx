@@ -41,10 +41,10 @@ function NavLink({
       href={href}
       onClick={onNavigate}
       className={cn(
-        "relative rounded-full px-3.5 py-1.5 text-sm transition-all duration-200",
+        "relative px-3.5 py-2 text-[17px] transition-colors",
         isActive
-          ? "fx-nav-link-active font-semibold text-neutral-900 dark:text-neutral-50"
-          : "font-medium text-neutral-600 hover:bg-white/40 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/8 dark:hover:text-neutral-50",
+          ? "fx-nav-link-active font-medium text-foreground"
+          : "text-foreground/75 hover:text-foreground",
         className,
       )}
     >
@@ -87,139 +87,90 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center gap-3 px-4 pt-4 sm:gap-3.5 sm:pt-5">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-auto text-center"
+    <header className="fixed inset-x-0 top-0 z-50 bg-background">
+      <nav
+        aria-label="Main navigation"
+        className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between px-6 lg:px-10"
       >
         <Link
           href="/"
           onClick={onNameClick}
-          className="font-heading text-xl tracking-tight text-neutral-900 transition-opacity hover:opacity-75 dark:text-neutral-50 sm:text-2xl"
+          aria-label={`${siteConfig.name}, home`}
+          className="font-heading flex items-center gap-2 pt-1 text-xl text-foreground"
         >
-          {siteConfig.name}
+          SRS
+          <span
+            aria-hidden
+            className="mb-1 h-px w-7 -rotate-[38deg] bg-foreground/50"
+          />
         </Link>
-      </motion.div>
 
-      <motion.nav
-        initial={{ opacity: 0, y: -14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-        aria-label="Main navigation"
-        className="pointer-events-auto mb-2 flex w-full max-w-3xl flex-col items-center sm:mb-3"
-      >
-        <div className="fx-rainbow-border fx-rainbow-border--pill fx-rainbow-border--thin fx-rainbow-border--nav fx-glimmer fx-glimmer--subtle mx-auto w-fit">
-          <div className="fx-glass fx-glass--pill fx-glass--nav flex items-center justify-center gap-0.5 px-2 py-1 sm:px-2.5 sm:py-1.5">
-            <ul className="hidden items-center justify-center gap-0.5 md:flex">
-              {primaryNav.map((item) => (
+        <ul className="hidden items-center gap-2 md:flex">
+          {primaryNav.map((item) => (
+            <li key={item.href}>
+              <NavLink
+                href={item.href}
+                label={item.label}
+                isActive={isPrimaryActive(pathname, item.href)}
+              />
+            </li>
+          ))}
+          <li>
+            <DropdownMenu items={etcNav} isGroupActive={etcActive} align="end" />
+          </li>
+          <li>
+            <ThemeToggle />
+          </li>
+        </ul>
+
+        <div className="flex items-center gap-1 md:hidden">
+          <ThemeToggle className="size-11" />
+          <button
+            type="button"
+            className="inline-flex size-11 items-center justify-center text-foreground"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-panel"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? (
+              <X className="size-6" aria-hidden />
+            ) : (
+              <Menu className="size-6" aria-hidden />
+            )}
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {mobileOpen ? (
+          <motion.div
+            id="mobile-nav-panel"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="h-[calc(100dvh-4.5rem)] bg-background px-6 pt-6 md:hidden"
+          >
+            <ul className="space-y-1">
+              {[...primaryNav, ...etcNav].map((item) => (
                 <li key={item.href}>
-                  <NavLink
+                  <Link
                     href={item.href}
-                    label={item.label}
-                    isActive={isPrimaryActive(pathname, item.href)}
-                  />
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "font-heading block py-2.5 text-4xl text-foreground",
+                      isPrimaryActive(pathname, item.href) && "text-primary",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
                 </li>
               ))}
-              <li>
-                <DropdownMenu
-                  items={etcNav}
-                  isGroupActive={etcActive}
-                  align="center"
-                />
-              </li>
-              <li className="hidden md:block">
-                <ThemeToggle />
-              </li>
             </ul>
-
-            <div className="flex items-center gap-0.5 md:hidden">
-              <ThemeToggle />
-            <button
-              type="button"
-              className="inline-flex size-9 items-center justify-center rounded-full text-neutral-800 transition-colors hover:bg-white/50 dark:text-neutral-200 dark:hover:bg-white/10 md:hidden"
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-nav-panel"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMobileOpen((prev) => !prev)}
-            >
-              {mobileOpen ? (
-                <X className="size-5" aria-hidden />
-              ) : (
-                <Menu className="size-5" aria-hidden />
-              )}
-            </button>
-            </div>
-          </div>
-        </div>
-
-        <AnimatePresence>
-          {mobileOpen ? (
-            <motion.div
-              id="mobile-nav-panel"
-              initial={{ opacity: 0, y: -8, height: 0 }}
-              animate={{ opacity: 1, y: 0, height: "auto" }}
-              exit={{ opacity: 0, y: -6, height: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-3 w-full overflow-hidden md:hidden"
-            >
-              <div className="fx-rainbow-border fx-rainbow-border--rounded fx-rainbow-border--thin fx-glimmer fx-glimmer--subtle mx-auto w-full max-w-sm">
-                <div className="fx-glass fx-glass--panel flex flex-col gap-1 p-2">
-                  {primaryNav.map((item, index) => (
-                    <motion.div
-                      key={item.href}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        delay: index * 0.05,
-                        duration: 0.22,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                    >
-                      <NavLink
-                        href={item.href}
-                        label={item.label}
-                        isActive={isPrimaryActive(pathname, item.href)}
-                        onNavigate={() => setMobileOpen(false)}
-                        className="block w-full px-3 py-2.5 text-center"
-                      />
-                    </motion.div>
-                  ))}
-
-                  <div className="my-1 h-px bg-neutral-300/70 dark:bg-white/10" aria-hidden />
-
-                  <ThemeToggle variant="menu" className="mx-1" />
-
-                  <p className="px-3 pt-1 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
-                    Etc.
-                  </p>
-                  {etcNav.map((item, index) => (
-                    <motion.div
-                      key={item.href}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        delay: (primaryNav.length + index) * 0.05,
-                        duration: 0.22,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                    >
-                      <NavLink
-                        href={item.href}
-                        label={item.label}
-                        isActive={pathname === item.href}
-                        onNavigate={() => setMobileOpen(false)}
-                        className="block w-full px-3 py-2.5 text-center"
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </motion.nav>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }
