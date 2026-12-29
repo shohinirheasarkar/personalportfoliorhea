@@ -1,6 +1,6 @@
 /**
  * Programmer jokes that have done the rounds on Reddit, Hacker News and
- * office Slack channels for years. Authors unknown.
+ * office Slack channels for years (authors unknown), picked by Rhea.
  */
 export const jokes: { setup: string; punchline: string }[] = [
   { setup: "Debugging is like being the detective in a crime movie", punchline: "where you are also the murderer." },
