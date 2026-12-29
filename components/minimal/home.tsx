@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import {
   experiences,
@@ -20,6 +21,7 @@ import {
 import { jokes } from "@/data/jokes";
 
 import { DrawnFigure } from "./drawn-figures";
+import { signatureFont } from "./signature-font";
 import s from "./minimal.module.css";
 
 /** Renders **key** spans as highlighted bold text. */
@@ -114,7 +116,47 @@ function Figure({ fig }: { fig: Project["figure"] }) {
   );
 }
 
-function ProjectCard({ p }: { p: Project }) {
+function TitleLinks({ p }: { p: Project }) {
+  return (
+    <>
+      {p.links.map((l) => (
+        <a key={l.href} className={s.titleLink} href={l.href} target="_blank" rel="noreferrer">
+          {l.label}
+          <span aria-hidden> ↗</span>
+        </a>
+      ))}
+    </>
+  );
+}
+
+function Meta({ p }: { p: Project }) {
+  return (
+    <p className={s.cardMeta}>
+      {p.status && <span className={s.status}>{p.status}</span>}
+      {p.context}
+      <span className={s.dot} aria-hidden>
+        ·
+      </span>
+      {p.period}
+    </p>
+  );
+}
+
+function Stats({ p }: { p: Project }) {
+  if (!p.stats) return null;
+  return (
+    <dl className={s.stats}>
+      {p.stats.map((st) => (
+        <div key={st.value}>
+          <dt>{st.value}</dt>
+          <dd>{st.label}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ProjectCard({ p, onOpen }: { p: Project; onOpen: (id: string) => void }) {
   return (
     <motion.article
       layout="position"
@@ -122,39 +164,93 @@ function ProjectCard({ p }: { p: Project }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className={`${s.card} ${p.wide ? s.cardWide : ""}`}
+      className={s.card}
     >
-      <Figure fig={p.figure} />
+      <button type="button" className={s.figButton} onClick={() => onOpen(p.id)} aria-label={`Open ${p.title}`}>
+        <Figure fig={p.figure} />
+        <span className={s.expand} aria-hidden>
+          Expand ⤢
+        </span>
+      </button>
       <div className={s.cardBody}>
         <h3 className={s.cardTitle}>
           {p.title}
-          {p.links.map((l) => (
-            <a key={l.href} className={s.titleLink} href={l.href} target="_blank" rel="noreferrer">
-              {l.label}
-              <span aria-hidden> ↗</span>
-            </a>
-          ))}
+          <TitleLinks p={p} />
         </h3>
-        <p className={s.cardMeta}>
-          {p.status && <span className={s.status}>{p.status}</span>}
-          {p.context}
-          <span className={s.dot} aria-hidden>·</span>
-          {p.period}
-        </p>
+        <Meta p={p} />
         <p className={s.cardSummary}>{p.summary}</p>
-        {p.stats && (
-          <dl className={s.stats}>
-            {p.stats.map((st) => (
-              <div key={st.value}>
-                <dt>{st.value}</dt>
-                <dd>{st.label}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {p.note && <p className={s.note}>{p.note}</p>}
+        <Stats p={p} />
+        <button type="button" className={s.more} onClick={() => onOpen(p.id)}>
+          Read more
+        </button>
       </div>
     </motion.article>
+  );
+}
+
+function ProjectModal({ p, onClose }: { p: Project; onClose: () => void }) {
+  const reduce = useReducedMotion();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      prev?.focus();
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <motion.div
+      className={s.overlay}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      onClick={onClose}
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`modal-${p.id}`}
+        className={s.dialog}
+        initial={reduce ? false : { opacity: 0, scale: 0.94, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
+        transition={{ type: "spring", stiffness: 260, damping: 26 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button ref={closeRef} type="button" className={s.close} onClick={onClose} aria-label="Close">
+          ×
+        </button>
+        <div className={s.dialogFig}>
+          <DrawnFigure name={p.figure.name} />
+        </div>
+        <div className={s.dialogBody}>
+          <h3 id={`modal-${p.id}`} className={s.dialogTitle}>
+            {p.title}
+          </h3>
+          <Meta p={p} />
+          <p className={s.dialogSummary}>{p.summary}</p>
+          <Stats p={p} />
+          {p.note && <p className={s.note}>{p.note}</p>}
+          {p.links.length > 0 && (
+            <p className={s.dialogLinks}>
+              <TitleLinks p={p} />
+            </p>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 
@@ -201,7 +297,14 @@ function JokeCard() {
             transition={{ duration: 0.25 }}
           >
             <p className={s.setup}>{joke.setup}</p>
-            <p className={s.punch}>{joke.punchline}</p>
+            <motion.p
+              className={s.punch}
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.9, duration: 0.3 }}
+            >
+              {joke.punchline}
+            </motion.p>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -214,6 +317,9 @@ function JokeCard() {
 
 export function MinimalHome() {
   const [tag, setTag] = useState<ProjectTag | "All">("All");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openProject = projects.find((p) => p.id === openId) ?? null;
+  const closeModal = useCallback(() => setOpenId(null), []);
   const shown = useMemo(
     () => (tag === "All" ? projects : projects.filter((p) => p.tags.includes(tag))),
     [tag],
@@ -225,11 +331,13 @@ export function MinimalHome() {
   }, []);
 
   return (
-    <div className={`${s.page} ${s.laid}`}>
+    <div className={`${s.page} ${s.laid} ${openProject ? s.blurred : ""}`}>
       <header className={s.header}>
         <h1 className={s.name}>{person.name}</h1>
         <div className={s.ornament} aria-hidden>
-          <span />❦<span />
+          <span className={s.rule} />
+          <span className={`${s.sig} ${signatureFont.className}`}>S.R.S</span>
+          <span className={s.rule} />
         </div>
         <p className={s.contact}>
           <a href={`mailto:${person.email}`}>{person.email}</a>
@@ -388,12 +496,16 @@ export function MinimalHome() {
           <motion.div layout className={s.grid}>
             <AnimatePresence mode="popLayout" initial={false}>
               {shown.map((p) => (
-                <ProjectCard key={p.id} p={p} />
+                <ProjectCard key={p.id} p={p} onOpen={setOpenId} />
               ))}
             </AnimatePresence>
           </motion.div>
         </section>
       </div>
+
+      <AnimatePresence>
+        {openProject && <ProjectModal key={openProject.id} p={openProject} onClose={closeModal} />}
+      </AnimatePresence>
 
       <footer className={s.footer}>
         <p>

@@ -195,12 +195,12 @@ export const projects: Project[] = [
     period: "2026 – present",
     status: "Ongoing research",
     summary:
-      "Five AI agents discuss a hard moral question. When one disagrees, does it change the others’ minds, or does it give in? I also look inside the AI to see whether giving in looks different from truly being convinced.",
+      "Five AI agents discuss a hard moral question. When one disagrees, does it change the others’ minds, or does it give in? I also look inside the agent to see whether giving in and being convinced look different in the internals of the LLM.",
     stats: [
       { value: "16 of 28", label: "times the agent who disagreed gave in to the group" },
-      { value: "79% → 53%", label: "agents siding with the majority, before vs after one gave a reason to disagree" },
+      { value: "79% → 53%", label: "of agents went along with the group when all agreed, vs when one disagreed and explained why" },
     ],
-    note: "Surprise: just saying “I have thought about this” persuaded the group almost as well as a real reason.",
+    note: "Surprise: a dissenter who gave an empty reason (“I have thought about this”) swayed the group almost as much as one with a real argument, so agents may react to the look of a reason, not its content.",
     tags: ["LLM agents", "AI safety", "Interpretability"],
     links: [],
     figure: { name: "thesis", alt: "Five AI agents: four say yes, one says no; afterwards the one who said no switches to yes" },
@@ -212,10 +212,10 @@ export const projects: Project[] = [
     context: "ML capstone, Prof. Tom Goldstein",
     period: "Fall 2026",
     summary:
-      "An AI plays a road-crossing game where the cars keep moving while it thinks. Thinking longer got it hit; thinking ahead, before the hard moment, got it across.",
+      "An AI plays a road-crossing game where the cars keep moving while it thinks. Giving it a bigger thinking budget at every step (think longer) made it too slow, so it got hit. Starting to think before a dangerous moment arrives (think earlier) had the answer ready in time.",
     stats: [
       { value: "11 of 12", label: "games won by thinking ahead, vs 2 of 12 by thinking longer" },
-      { value: "98%", label: "fewer crashes, using 98% less computing" },
+      { value: "98%", label: "fewer crashes, using 98% fewer reasoning tokens" },
     ],
     tags: ["LLM agents", "Reinforcement learning"],
     links: [{ label: "Code", href: "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments" }],
@@ -227,9 +227,9 @@ export const projects: Project[] = [
     context: "Graduate course, Prof. Furong Huang",
     period: "Fall 2026",
     summary:
-      "AI assistants remember facts, like where you live. When you move, should the assistant double-check every time it’s asked, or rewrite its note once? We built a simulator to find the cheapest choice.",
+      "AI assistants remember facts, like where you live. When something changes, should the assistant double-check every fact you’ve told it, or rewrite its summary note once? We built a simulator to find the cheapest choice.",
     stats: [
-      { value: "Up to 17%", label: "less work, by guessing which facts will be asked about again" },
+      { value: "Up to 17%", label: "less work, by using an algorithm to determine which facts will be asked about again" },
     ],
     tags: ["LLM agents"],
     links: [{ label: "Code", href: "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair" }],
@@ -242,7 +242,7 @@ export const projects: Project[] = [
     period: "2024 – 2025",
     status: "Published",
     summary:
-      "A ground station needs a clear view of the sky. Our model predicts how tall the nearby trees and buildings are from free map data, so planners can rule out blocked sites without visiting them.",
+      "A ground station needs a clear view of the sky. Our model predicts how tall nearby clutter like trees and buildings is from open-source geographical data, so planners only have to scope out the best candidates.",
     stats: [
       { value: "60%+", label: "smaller error than the industry-standard method" },
       { value: "1.79 m", label: "typical error in predicted height" },
@@ -256,12 +256,12 @@ export const projects: Project[] = [
   },
   {
     id: "gtps",
-    title: "Predicting hip pain from similar patients",
+    title: "Predicting hip pain (GTPS) from similar patients",
     context: "IEEE BIBM 2026 workshop, with Nathan Robbins",
     period: "Summer 2026",
     status: "Accepted",
     summary:
-      "For a common, stubborn kind of hip pain, our model predicts whether it will last and shows doctors the most similar past patients, so every prediction comes with real cases behind it.",
+      "For a common, stubborn kind of hip pain (GTPS), our model predicts whether it will last and shows doctors the most similar past patients, so every prediction comes with real cases behind it.",
     stats: [
       { value: "14,389", label: "patient records the model learned from" },
     ],
@@ -296,12 +296,12 @@ export const projects: Project[] = [
   },
   {
     id: "leo-dashboard",
-    title: "Telling when a satellite starts working",
+    title: "Figuring out when a satellite changes state",
     context: "UMD App Dev Club × Amazon",
     period: "Fall 2024",
     summary:
-      "New satellites wait in a low “parking” orbit, then climb to start their job. Our model reads a satellite’s height over time and tells which stage it’s in.",
-    stats: [{ value: "97%", label: "of satellites labelled correctly" }],
+      "New satellites wait in a low “parking” orbit, then climb to start station keeping. Our model reads a satellite’s height over time and tells which stage it’s in.",
+    stats: [{ value: "97%", label: "accuracy at telling parked from station keeping" }],
     tags: ["Geospatial"],
     links: [{ label: "Slides", href: "/research/amznfalldemo24.pdf" }],
     figure: { name: "satellite", alt: "Satellite height over time: low and flat while parked, then climbing to its working orbit" },
