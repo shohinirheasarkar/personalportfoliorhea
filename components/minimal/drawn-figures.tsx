@@ -104,11 +104,14 @@ function Thesis() {
           <Bot x={x + 246} y={150} color={i === 4 ? RED : BLUE} delay={0.15 + i * 0.3} />
         </g>
       ))}
-      <text x={240} y={214} textAnchor="middle" fontSize={24} fontWeight={700} fill={INK}>
+      <text x={240} y={206} textAnchor="middle" fontSize={24} fontWeight={700} fill={INK}>
         16 out of 28 times
       </text>
-      <text x={240} y={248} textAnchor="middle" {...L}>
-        Convinced or just going along? That’s what I want to test.
+      <text x={240} y={240} textAnchor="middle" {...L} fontSize={18}>
+        Is the dissenting agent actually convinced,
+      </text>
+      <text x={240} y={262} textAnchor="middle" {...L} fontSize={18}>
+        or just going along with the majority?
       </text>
     </Svg>
   );
@@ -134,7 +137,7 @@ function Think() {
         </text>
       ) : (
         <g>
-          <g className={s.drive}>
+          <g>
           <rect x={360} y={y - 6} width={44} height={20} rx={6} fill={RED} />
           <circle cx={370} cy={y + 16} r={4.5} fill={INK} />
           <circle cx={394} cy={y + 16} r={4.5} fill={INK} />
@@ -172,7 +175,7 @@ function Memory() {
       <text x={150} y={58} {...T}>
         Lives in Boston
       </text>
-      <line x1={226} y1={51} x2={294} y2={51} stroke={RED} strokeWidth={2.4} />
+      <line x1={220} y1={51} x2={283} y2={51} stroke={RED} strokeWidth={2.4} />
       <text x={226} y={84} fontSize={20} fontWeight={700} fill={RED}>
         → Seattle
       </text>
@@ -243,38 +246,43 @@ function Ground() {
 /* ---------- 5. Similar patients ---------- */
 function Gtps() {
   const past = [
-    { y: 52, outcome: "pain lasted", bad: true },
-    { y: 126, outcome: "pain lasted", bad: true },
-    { y: 200, outcome: "got better", bad: false },
+    { y: 58, outcome: "pain lasted", bad: true },
+    { y: 130, outcome: "pain lasted", bad: true },
+    { y: 202, outcome: "got better", bad: false },
   ];
   return (
     <Svg title="A new patient is matched with similar past patients; most of their pain lasted, so the model predicts it will last.">
-      <Person x={60} y={130} color={BLUE} />
-      <text x={60} y={176} textAnchor="middle" {...T} fontWeight={700}>
+      <g transform="translate(46 124) scale(1.25) translate(-46 -124)">
+        <Person x={46} y={124} color={BLUE} />
+      </g>
+      <text x={46} y={176} textAnchor="middle" fontSize={20} fontWeight={700} fill={INK}>
         New
       </text>
-      <text x={60} y={198} textAnchor="middle" {...T} fontWeight={700}>
+      <text x={46} y={199} textAnchor="middle" fontSize={20} fontWeight={700} fill={INK}>
         patient
       </text>
       {past.map((p) => (
         <g key={p.y}>
-          <line x1={86} y1={124} x2={176} y2={p.y - 4} stroke={MUTED} strokeWidth={1.4} />
-          <Person x={196} y={p.y} hollow />
-          <text x={218} y={p.y + 6} fontSize={19} fill={p.bad ? RED : BLUE}>
+          <line x1={76} y1={120} x2={140} y2={p.y - 4} stroke={MUTED} strokeWidth={1.6} />
+          <Person x={160} y={p.y} hollow />
+          <text x={182} y={p.y + 6} fontSize={20} fill={p.bad ? RED : BLUE}>
             {p.outcome}
           </text>
         </g>
       ))}
-      <text x={230} y={252} textAnchor="middle" {...L}>
+      <text x={210} y={256} textAnchor="middle" {...L} fontSize={18}>
         most similar past patients
       </text>
-      <Arrow x1={330} y1={126} x2={356} y2={126} color={MUTED} />
-      <rect x={362} y={90} width={108} height={72} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
-      <text x={416} y={118} textAnchor="middle" {...L} fontSize={17}>
+      <Arrow x1={304} y1={130} x2={334} y2={130} color={MUTED} />
+      <rect x={342} y={78} width={128} height={104} rx={10} fill="#fff" stroke={INK} strokeWidth={1.8} />
+      <text x={406} y={106} textAnchor="middle" {...L} fontSize={17}>
         prediction
       </text>
-      <text x={416} y={146} textAnchor="middle" fontSize={20} fontWeight={700} fill={RED}>
-        likely to last
+      <text x={406} y={136} textAnchor="middle" fontSize={22} fontWeight={700} fill={RED}>
+        likely
+      </text>
+      <text x={406} y={162} textAnchor="middle" fontSize={22} fontWeight={700} fill={RED}>
+        to last
       </text>
     </Svg>
   );
@@ -404,8 +412,8 @@ function Satellite() {
         station keeping
       </text>
       <circle cx={302} cy={60} r={7} fill="#fff" stroke={RED} strokeWidth={2.4} />
-      <line x1={298} y1={150} x2={301} y2={70} stroke={RED} strokeWidth={1.2} />
-      <text x={292} y={168} textAnchor="end" fontSize={18} fill={RED}>
+      <line x1={296} y1={182} x2={301} y2={70} stroke={RED} strokeWidth={1.2} />
+      <text x={290} y={198} textAnchor="end" fontSize={18} fill={RED}>
         changed state here
       </text>
       <text x={250} y={246} textAnchor="middle" {...L}>
@@ -493,7 +501,7 @@ function Telescope() {
 
 /* ---------- 11. VQE ---------- */
 function Vqe() {
-  const plot = { x0: 280, x1: 466, y0: 40, y1: 220 };
+  const plot = { x0: 262, x1: 470, y0: 40, y1: 220 };
   const pts: string[] = [];
   let min = { x: 0, y: 0 };
   for (let k = 0; k <= 60; k++) {
@@ -507,23 +515,23 @@ function Vqe() {
   }
   return (
     <Svg title="A quantum computer measures energy and a regular computer improves the guess, back and forth, until they find the molecule's lowest-energy shape.">
-      <rect x={14} y={30} width={196} height={58} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
-      <text x={112} y={56} textAnchor="middle" {...T} fontWeight={700}>
+      <rect x={8} y={30} width={218} height={60} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={117} y={56} textAnchor="middle" {...T} fontWeight={700}>
         Quantum computer
       </text>
-      <text x={112} y={78} textAnchor="middle" {...L} fontSize={17}>
+      <text x={117} y={79} textAnchor="middle" {...L} fontSize={17}>
         measures the energy
       </text>
-      <rect x={14} y={162} width={196} height={58} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
-      <text x={112} y={188} textAnchor="middle" {...T} fontWeight={700}>
+      <rect x={8} y={160} width={218} height={60} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={117} y={186} textAnchor="middle" {...T} fontWeight={700}>
         Regular computer
       </text>
-      <text x={112} y={210} textAnchor="middle" {...L} fontSize={17}>
+      <text x={117} y={209} textAnchor="middle" {...L} fontSize={17}>
         improves the guess
       </text>
       <Arrow x1={164} y1={92} x2={164} y2={156} color={BLUE} />
       <Arrow x1={60} y1={158} x2={60} y2={94} color={BLUE} />
-      <text x={112} y={130} textAnchor="middle" {...L} fontSize={17}>
+      <text x={117} y={130} textAnchor="middle" {...L} fontSize={17}>
         repeat
       </text>
       <line x1={plot.x0} y1={plot.y0 - 10} x2={plot.x0} y2={plot.y1} stroke={MUTED} />
