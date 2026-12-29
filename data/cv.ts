@@ -164,7 +164,7 @@ export const experiences: Experience[] = [
     place: "Chicago, IL",
     dates: "Jun – Aug 2023",
     bullets: [
-      "Built the **first AI agent** to decide on its own where the telescope should look next",
+      "Built an **AI agent** that decides on its own where the telescope should look next",
       "Goal: catch short-lived events in the sky without a person planning every observation",
     ],
     details: [
@@ -212,7 +212,7 @@ export const projects: Project[] = [
     context: "ML capstone, Prof. Tom Goldstein",
     period: "Fall 2026",
     summary:
-      "An AI plays a road-crossing game where the cars keep moving while it thinks. Giving it a bigger thinking budget at every step (think longer) made it too slow, so it got hit. Starting to think before a dangerous moment arrives (think earlier) had the answer ready in time.",
+      "An AI plays a road-crossing game where the cars keep moving while it thinks. Giving it a bigger thinking budget at every step (think longer) made it too slow, so it got hit. Using a mathematical forecaster to warn the model about a hazard and begin reasoning earlier (think earlier) had the answer ready in time.",
     stats: [
       { value: "11 of 12", label: "games won by thinking ahead, vs 2 of 12 by thinking longer" },
       { value: "98%", label: "fewer crashes, using 98% fewer reasoning tokens" },
