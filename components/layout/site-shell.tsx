@@ -1,3 +1,4 @@
+import { ChromeGate, ShellMain } from "./chrome-gate";
 import { CommandPalette } from "./command-palette";
 import { CursorGlow } from "./cursor-glow";
 import { GridBackground } from "./grid-background";
@@ -11,17 +12,21 @@ import { SiteToastHost } from "./site-toast";
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <GridBackground />
-      <CursorGlow />
-      <ScrollProgress />
-      <SiteEasterEggs />
-      <SiteToastHost />
-      <CommandPalette />
-      <Navbar />
-      <main className="relative z-0 flex flex-1 flex-col pt-[10rem] sm:pt-[11.5rem] md:pt-[12rem]">
+      <ChromeGate>
+        <GridBackground />
+        <CursorGlow />
+        <ScrollProgress />
+        <SiteEasterEggs />
+        <SiteToastHost />
+        <CommandPalette />
+        <Navbar />
+      </ChromeGate>
+      <ShellMain>
         <RouteTransition>{children}</RouteTransition>
-      </main>
-      <SiteFooter />
+      </ShellMain>
+      <ChromeGate>
+        <SiteFooter />
+      </ChromeGate>
     </>
   );
 }
