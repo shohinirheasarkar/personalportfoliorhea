@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   experiences,
@@ -17,6 +17,8 @@ import {
   type Project,
   type ProjectTag,
 } from "@/data/cv";
+
+import { jokes } from "@/data/jokes";
 
 import { DrawnFigure } from "./drawn-figures";
 import s from "./minimal.module.css";
@@ -140,30 +142,87 @@ function ProjectCard({ p, eager }: { p: Project; eager?: boolean }) {
         <h3 className={s.cardTitle}>{p.title}</h3>
         <p className={s.cardMeta}>
           {p.status && <span className={s.status}>{p.status}</span>}
-          <em>{p.context}</em>, {p.period}
+          {p.context}
+          <span className={s.dot} aria-hidden>·</span>
+          {p.period}
         </p>
         <p className={s.cardSummary}>{p.summary}</p>
-        <ul className={s.bullets}>
-          {p.results.map((r) => (
-            <li key={r}>
-              <Rich text={r} />
-            </li>
-          ))}
-        </ul>
-        <div className={s.cardFoot}>
-          <span className={s.tags}>{p.tags.join(", ")}</span>
-          {p.links.length > 0 && (
-            <span className={s.links}>
-              {p.links.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-                  {l.label}
-                </a>
-              ))}
-            </span>
-          )}
-        </div>
+        {p.stats && (
+          <dl className={s.stats}>
+            {p.stats.map((st) => (
+              <div key={st.value}>
+                <dt>{st.value}</dt>
+                <dd>{st.label}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {p.note && <p className={s.note}>{p.note}</p>}
+        {p.links.length > 0 && (
+          <p className={s.links}>
+            {p.links.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
+                {l.label}
+              </a>
+            ))}
+          </p>
+        )}
       </div>
     </motion.article>
+  );
+}
+
+function JokeCard() {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const next = useCallback(() => {
+    setI((cur) => {
+      if (jokes.length < 2) return cur;
+      let n = cur;
+      while (n === cur) n = Math.floor(Math.random() * jokes.length);
+      return n;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setInterval(next, 9000);
+    return () => window.clearInterval(t);
+  }, [paused, next]);
+
+  const joke = jokes[i];
+  return (
+    <section
+      className={`${s.panel} ${s.after} ${s.joke}`}
+      aria-labelledby="joke-h"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <h2 id="joke-h" className={s.h2}>
+        Tell me a joke
+      </h2>
+      <div className={s.jokeBody} aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={i}
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+          >
+            <p className={s.setup}>{joke.setup}</p>
+            <p className={s.punch}>{joke.punchline}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <button type="button" className={s.chip} onClick={next}>
+        Another one
+      </button>
+    </section>
   );
 }
 
@@ -185,20 +244,31 @@ export function MinimalHome() {
         <h1 className={s.name}>{person.name}</h1>
         <p className={s.contact}>
           <a href={`mailto:${person.email}`}>{person.email}</a>
-          <span aria-hidden> | </span>
+          <span className={s.dot} aria-hidden>·</span>
           <a href={person.github} target="_blank" rel="noreferrer">
-            github.com/shohinirheasarkar
+            GitHub
           </a>
-          <span aria-hidden> | </span>
-          <a href={person.cv} target="_blank" rel="noreferrer">
-            CV (PDF)
+          <span className={s.dot} aria-hidden>·</span>
+          <a href={person.linkedin} target="_blank" rel="noreferrer">
+            LinkedIn
           </a>
         </p>
-        <p className={s.tagline}>{person.tagline}</p>
+        <p className={s.tagline}>
+          <strong>{person.greeting}</strong> {person.tagline}
+        </p>
         <p className={s.edu}>
           <strong>{person.education.school}</strong>
           <br />
-          {person.education.degree} | GPA {person.education.gpa} | {person.education.grad}
+          {person.education.parts.map((part, i) => (
+            <Fragment key={part}>
+              {i > 0 && (
+                <span className={s.dot} aria-hidden>
+                  ·
+                </span>
+              )}
+              {part}
+            </Fragment>
+          ))}
         </p>
       </header>
 
@@ -238,7 +308,7 @@ export function MinimalHome() {
             <h2 id="exp-h" className={s.h2}>
               Past Experiences
             </h2>
-            <p className={s.hint}>Hover or tap an entry for details.</p>
+            <p className={s.hint}>Hover or tap for details</p>
             <ol className={s.timeline}>
               {experiences.map((e, i) => (
                 <ExperienceItem key={e.id} item={e} index={i} />
@@ -253,12 +323,13 @@ export function MinimalHome() {
             <ul className={s.plainList}>
               {honors.map((h) => (
                 <li key={h.title}>
-                  <p className={s.rowHead}>
-                    <span>
-                      <strong>{h.title}</strong>
-                      {h.org && <>, {h.org}</>}
+                  <p className={s.rowTitle}>{h.title}</p>
+                  <p className={s.rowMeta}>
+                    {h.org}
+                    <span className={s.dot} aria-hidden>
+                      ·
                     </span>
-                    <span className={s.rowDate}>{h.date}</span>
+                    {h.date}
                   </p>
                   <p className={s.rowText}>{h.text}</p>
                 </li>
@@ -291,6 +362,8 @@ export function MinimalHome() {
               ))}
             </dl>
           </section>
+
+          <JokeCard />
         </div>
 
         <section className={`${s.panel} ${s.projectsPanel}`} aria-labelledby="proj-h">
