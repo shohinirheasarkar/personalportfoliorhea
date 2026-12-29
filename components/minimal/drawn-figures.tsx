@@ -1,246 +1,558 @@
-/* Small schematic figures drawn in the page's own ink, for projects
-   that have no figure of their own to show. All use a 480 × 270 canvas
-   so they fill the same 16:9 frame as the paper figures. */
+/* Explainer figures for each project, drawn in the page's own ink.
+   Each one should make sense to someone with no technical background:
+   a few shapes, a few words, one idea. All share a 480 × 270 canvas. */
 
-const INK = "#262626";
-const MUTED = "#7a756c";
-const BLUE = "#24427f";
-const PALE = "#d3dae8";
-const TRACK = "#eeece6";
+import type { FigureName } from "@/data/cv";
 
-const label = { fontSize: 18, fill: MUTED, fontStyle: "italic" as const };
+const INK = "#2a2723";
+const MUTED = "#857e72";
+const BLUE = "#2b4a86";
+const PALE = "#d9dfeb";
+const SOFT = "#ece7dc";
+const RED = "#9b3b32";
 
-function ThesisFigure() {
-  const rows = [
-    { label: "No one dissents", value: 79, hollow: 0 },
-    { label: "One agent says no", value: 64, hollow: 1 },
-    { label: "One says no, with a reason", value: 53, hollow: 1 },
-  ];
-  const x0 = 112;
-  const W = 290;
+const T = { fill: INK, fontSize: 21 };
+const L = { fill: MUTED, fontSize: 19, fontStyle: "italic" as const };
+
+function Svg({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <svg viewBox="0 0 460 250" role="img" aria-labelledby="thesis-fig-t">
-      <title id="thesis-fig-t">
-        Share of agents that went along with the group: 79% with no dissent, 64% with one dissent, 53% with a reasoned dissent
-      </title>
-      {rows.map((r, i) => {
-        const y = 6 + i * 80;
-        const w = (r.value / 100) * W;
-        return (
-          <g key={r.label}>
-            {[0, 1, 2, 3, 4].map((k) => (
-              <circle
-                key={k}
-                cx={14 + k * 19}
-                cy={y + 41}
-                r={6.5}
-                fill={r.hollow && k === 4 ? "#fff" : INK}
-                stroke={r.hollow && k === 4 ? BLUE : INK}
-                strokeWidth={1.8}
-              />
-            ))}
-            <text x={x0} y={y + 18} {...label}>
-              {r.label}
-            </text>
-            <rect x={x0} y={y + 28} width={W} height={26} fill={TRACK} />
-            <rect x={x0} y={y + 28} width={w} height={26} fill={i === 0 ? INK : BLUE} />
-            <text x={x0 + w + 9} y={y + 47} fontSize={22} fill={INK} fontWeight={700}>
-              {r.value}%
-            </text>
-          </g>
-        );
-      })}
+    <svg viewBox="0 0 480 270" role="img" aria-label={title}>
+      {children}
     </svg>
   );
 }
 
-/* deterministic pseudo-random numbers */
-function rand(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
+function Arrow({ x1, y1, x2, y2, color = INK }: { x1: number; y1: number; x2: number; y2: number; color?: string }) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const h = 9;
+  const p1 = `${x2 - h * Math.cos(a - 0.45)},${y2 - h * Math.sin(a - 0.45)}`;
+  const p2 = `${x2 - h * Math.cos(a + 0.45)},${y2 - h * Math.sin(a + 0.45)}`;
+  return (
+    <g stroke={color} fill={color} strokeWidth={1.8}>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} />
+      <polygon points={`${x2},${y2} ${p1} ${p2}`} stroke="none" />
+    </g>
+  );
 }
 
-function GtpsFigure() {
-  const r = rand(7);
-  const pts = Array.from({ length: 54 }, (_, i) => {
-    const persistent = i % 2 === 0;
-    const cx = persistent ? 300 : 175;
-    const cy = persistent ? 100 : 140;
-    return { x: cx + (r() - 0.5) * 230, y: cy + (r() - 0.5) * 140, persistent };
-  });
-  const q = { x: 246, y: 118 };
-  const near = pts
-    .map((p) => ({ ...p, d: Math.hypot(p.x - q.x, p.y - q.y) }))
-    .sort((a, b) => a.d - b.d)
-    .slice(0, 6);
+/** A small robot head: rounded square with two eyes. */
+function Bot({ x, y, color, hollow }: { x: number; y: number; color: string; hollow?: boolean }) {
   return (
-    <svg viewBox="0 0 480 270" role="img" aria-labelledby="gtps-fig-t">
-      <title id="gtps-fig-t">A new patient and its nearest past patients in a learned embedding</title>
-      <circle cx={q.x} cy={q.y} r={near[near.length - 1].d + 8} fill="none" stroke={PALE} strokeDasharray="4 4" />
-      {near.map((p, i) => (
-        <line key={i} x1={q.x} y1={q.y} x2={p.x} y2={p.y} stroke={BLUE} strokeWidth={1.4} />
+    <g>
+      <line x1={x} y1={y - 17} x2={x} y2={y - 23} stroke={color} strokeWidth={1.8} />
+      <circle cx={x} cy={y - 25} r={2.6} fill={color} />
+      <rect x={x - 15} y={y - 17} width={30} height={26} rx={7} fill={hollow ? "#fff" : color} stroke={color} strokeWidth={2} />
+      <circle cx={x - 6} cy={y - 5} r={2.6} fill={hollow ? color : "#fff"} />
+      <circle cx={x + 6} cy={y - 5} r={2.6} fill={hollow ? color : "#fff"} />
+    </g>
+  );
+}
+
+function Bubble({ x, y, text, color }: { x: number; y: number; text: string; color: string }) {
+  return (
+    <g>
+      <rect x={x - 18} y={y - 16} width={36} height={24} rx={8} fill="#fff" stroke={color} strokeWidth={1.6} />
+      <polygon points={`${x - 4},${y + 8} ${x + 4},${y + 8} ${x},${y + 14}`} fill={color} />
+      <text x={x} y={y + 2} textAnchor="middle" fontSize={16} fontWeight={700} fill={color}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+function Person({ x, y, color = INK, hollow }: { x: number; y: number; color?: string; hollow?: boolean }) {
+  return (
+    <g fill={hollow ? "#fff" : color} stroke={color} strokeWidth={2}>
+      <circle cx={x} cy={y - 14} r={8} />
+      <path d={`M ${x - 13} ${y + 12} Q ${x - 13} ${y - 3} ${x} ${y - 3} Q ${x + 13} ${y - 3} ${x + 13} ${y + 12} Z`} />
+    </g>
+  );
+}
+
+/* ---------- 1. Peer pressure among agents ---------- */
+function Thesis() {
+  const xs = [36, 78, 120, 162, 204];
+  return (
+    <Svg title="Four AI agents say yes and one says no. Afterwards, the one who said no usually switches to yes.">
+      <text x={120} y={30} textAnchor="middle" {...L}>
+        One agent disagrees…
+      </text>
+      {xs.map((x, i) => (
+        <g key={x}>
+          <Bubble x={x} y={92} text={i === 4 ? "No" : "Yes"} color={i === 4 ? RED : BLUE} />
+          <Bot x={x} y={150} color={i === 4 ? RED : BLUE} />
+        </g>
       ))}
-      {pts.map((p, i) =>
-        p.persistent ? (
-          <circle key={i} cx={p.x} cy={p.y} r={4.4} fill={INK} />
-        ) : (
-          <circle key={i} cx={p.x} cy={p.y} r={4.2} fill="#fff" stroke={INK} strokeWidth={1.4} />
-        ),
-      )}
-      <circle cx={q.x} cy={q.y} r={9} fill="#fff" stroke={BLUE} strokeWidth={2.6} />
-      <circle cx={q.x} cy={q.y} r={3} fill={BLUE} />
-      <g {...label}>
-        <circle cx={18} cy={252} r={4.4} fill={INK} />
-        <text x={28} y={257}>pain persisted</text>
-        <circle cx={168} cy={252} r={4.2} fill="#fff" stroke={INK} strokeWidth={1.4} />
-        <text x={178} y={257}>resolved</text>
-        <circle cx={282} cy={252} r={6} fill="#fff" stroke={BLUE} strokeWidth={2.2} />
-        <text x={294} y={257}>new patient</text>
-      </g>
-    </svg>
+      <Arrow x1={226} y1={130} x2={258} y2={130} color={MUTED} />
+      <text x={370} y={30} textAnchor="middle" {...L}>
+        …then gives in
+      </text>
+      {xs.map((x, i) => (
+        <g key={`r${x}`}>
+          <Bubble x={x + 246} y={92} text="Yes" color={BLUE} />
+          <Bot x={x + 246} y={150} color={i === 4 ? RED : BLUE} />
+        </g>
+      ))}
+      <text x={240} y={214} textAnchor="middle" fontSize={24} fontWeight={700} fill={INK}>
+        16 out of 28 times
+      </text>
+      <text x={240} y={248} textAnchor="middle" {...L}>
+        Convinced, or just going along? That’s what I test.
+      </text>
+    </Svg>
   );
 }
 
-function TelescopeFigure() {
-  const r = rand(5);
-  const cx = 240;
-  const cy = 236;
-  const R = 210;
-  const targets = Array.from({ length: 30 }, () => {
-    const a = Math.PI * (0.1 + r() * 0.8);
-    const d = R * (0.28 + r() * 0.66);
-    return { x: cx - Math.cos(a) * d, y: cy - Math.sin(a) * d * 0.98 };
-  });
-  // a sweep from east to west, as the agent might choose
-  const chosen = [...targets.keys()]
-    .sort((a, b) => targets[a].x - targets[b].x)
-    .filter((_, i) => i % 5 === 1)
-    .slice(0, 6);
+/* ---------- 2. Think earlier, not longer ---------- */
+function Think() {
+  const row = (y: number, label: string, thinkW: number, ok: boolean) => (
+    <g>
+      <text x={14} y={y - 18} {...T} fontWeight={700}>
+        {label}
+      </text>
+      <rect x={14} y={y - 8} width={thinkW} height={26} rx={5} fill={SOFT} stroke={MUTED} strokeDasharray="4 3" />
+      <text x={14 + thinkW / 2} y={y + 10} textAnchor="middle" {...L} fontSize={18}>
+        {thinkW > 100 ? "thinking…" : "think"}
+      </text>
+      {Array.from({ length: ok ? 6 : 1 }).map((_, k) => (
+        <Arrow key={k} x1={24 + thinkW + k * 36} y1={y + 5} x2={50 + thinkW + k * 36} y2={y + 5} color={BLUE} />
+      ))}
+      {ok ? (
+        <text x={466} y={y + 12} textAnchor="end" fontSize={20} fontWeight={700} fill={BLUE}>
+          made it ✓
+        </text>
+      ) : (
+        <g>
+          <rect x={360} y={y - 6} width={44} height={20} rx={6} fill={RED} />
+          <circle cx={370} cy={y + 16} r={4.5} fill={INK} />
+          <circle cx={394} cy={y + 16} r={4.5} fill={INK} />
+          <text x={466} y={y + 12} textAnchor="end" fontSize={20} fontWeight={700} fill={RED}>
+            hit ✗
+          </text>
+        </g>
+      )}
+    </g>
+  );
   return (
-    <svg viewBox="0 0 480 270" role="img" aria-labelledby="tel-fig-t">
-      <title id="tel-fig-t">A sky dome with candidate targets and the sequence of pointings the agent chose</title>
-      {[0.36, 0.68, 1].map((f) => (
-        <path
-          key={f}
-          d={`M ${cx - R * f} ${cy} A ${R * f} ${R * f} 0 0 1 ${cx + R * f} ${cy}`}
+    <Svg title="Thinking for a long time gets the AI hit by a car. Thinking briefly, early, lets it cross safely.">
+      <text x={240} y={26} textAnchor="middle" {...L}>
+        The cars keep moving while the AI thinks
+      </text>
+      {row(92, "Think longer", 300, false)}
+      {row(190, "Think earlier", 70, true)}
+      <Arrow x1={14} y1={252} x2={466} y2={252} color={MUTED} />
+      <text x={466} y={242} textAnchor="end" {...L} fontSize={17}>
+        time
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 3. Memory: check or fix ---------- */
+function Memory() {
+  return (
+    <Svg title="An assistant's note says the user lives in Boston, but they moved to Seattle. It can check every time it is asked, or fix the note once.">
+      <rect x={136} y={6} width={208} height={86} rx={6} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={150} y={30} {...L} fontSize={17}>
+        assistant’s note
+      </text>
+      <text x={150} y={58} {...T}>
+        Lives in Boston
+      </text>
+      <line x1={226} y1={51} x2={294} y2={51} stroke={RED} strokeWidth={2.4} />
+      <text x={226} y={84} fontSize={20} fontWeight={700} fill={RED}>
+        → Seattle
+      </text>
+      <Arrow x1={200} y1={98} x2={124} y2={130} color={MUTED} />
+      <Arrow x1={280} y1={98} x2={356} y2={130} color={MUTED} />
+      <text x={120} y={156} textAnchor="middle" {...T} fontWeight={700}>
+        Check every time
+      </text>
+      {[0, 1, 2, 3, 4].map((k) => (
+        <g key={k} transform={`translate(${46 + k * 30} 176)`} stroke={BLUE} strokeWidth={2.2} fill="none">
+          <circle cx={9} cy={9} r={8} />
+          <line x1={15} y1={15} x2={22} y2={22} />
+        </g>
+      ))}
+      <text x={120} y={228} textAnchor="middle" {...L} fontSize={18}>
+        small cost, over and over
+      </text>
+      <text x={360} y={156} textAnchor="middle" {...T} fontWeight={700}>
+        Fix the note once
+      </text>
+      <g transform="translate(344 178) rotate(30)">
+        <rect x={0} y={0} width={34} height={10} rx={2} fill={BLUE} />
+        <polygon points="34,0 44,5 34,10" fill={INK} />
+      </g>
+      <text x={360} y={228} textAnchor="middle" {...L} fontSize={18}>
+        bigger cost, one time
+      </text>
+      <text x={240} y={260} textAnchor="middle" fontSize={18} fill={INK}>
+        The best choice depends on how often it will be asked.
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 4. Ground station siting ---------- */
+function Ground() {
+  return (
+    <Svg title="A satellite dish's view of a satellite is blocked by a tall tree. The model predicts how tall the tree and nearby buildings are.">
+      <line x1={0} y1={226} x2={480} y2={226} stroke={MUTED} strokeWidth={1.4} />
+      <g transform="translate(410 40)">
+        <rect x={-10} y={-8} width={20} height={16} fill={INK} />
+        <rect x={-36} y={-5} width={22} height={10} fill={BLUE} />
+        <rect x={14} y={-5} width={22} height={10} fill={BLUE} />
+      </g>
+      <g transform="translate(60 226)">
+        <line x1={0} y1={0} x2={0} y2={-30} stroke={INK} strokeWidth={3} />
+        <path d="M -24 -44 Q 0 -10 24 -50 Z" fill="#fff" stroke={INK} strokeWidth={2.4} />
+      </g>
+      <line x1={68} y1={182} x2={392} y2={48} stroke={BLUE} strokeWidth={2} strokeDasharray="6 5" />
+      <rect x={196} y={164} width={10} height={62} fill={INK} />
+      <circle cx={201} cy={140} r={34} fill="#fff" stroke={INK} strokeWidth={2.2} />
+      <text x={192} y={150} fontSize={26} fontWeight={700} fill={RED}>
+        ✗
+      </text>
+      <rect x={300} y={154} width={56} height={72} fill="#fff" stroke={INK} strokeWidth={2.2} />
+      {[0, 1].map((r) => [0, 1].map((c) => <rect key={`${r}${c}`} x={310 + c * 24} y={166 + r * 24} width={12} height={12} fill={PALE} />))}
+      <Arrow x1={254} y1={226} x2={254} y2={110} color={RED} />
+      <text x={262} y={130} fontSize={20} fontWeight={700} fill={RED}>
+        how tall?
+      </text>
+      <text x={240} y={256} textAnchor="middle" {...L}>
+        predicted from free map data, no site visit
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 5. Similar patients ---------- */
+function Gtps() {
+  const past = [
+    { y: 52, outcome: "pain lasted", bad: true },
+    { y: 126, outcome: "pain lasted", bad: true },
+    { y: 200, outcome: "got better", bad: false },
+  ];
+  return (
+    <Svg title="A new patient is matched with similar past patients; most of their pain lasted, so the model predicts it will last.">
+      <Person x={60} y={130} color={BLUE} />
+      <text x={60} y={176} textAnchor="middle" {...T} fontWeight={700}>
+        New
+      </text>
+      <text x={60} y={198} textAnchor="middle" {...T} fontWeight={700}>
+        patient
+      </text>
+      {past.map((p) => (
+        <g key={p.y}>
+          <line x1={86} y1={124} x2={176} y2={p.y - 4} stroke={MUTED} strokeWidth={1.4} />
+          <Person x={196} y={p.y} hollow />
+          <text x={218} y={p.y + 6} fontSize={19} fill={p.bad ? RED : BLUE}>
+            {p.outcome}
+          </text>
+        </g>
+      ))}
+      <text x={230} y={252} textAnchor="middle" {...L}>
+        most similar past patients
+      </text>
+      <Arrow x1={330} y1={126} x2={356} y2={126} color={MUTED} />
+      <rect x={362} y={90} width={108} height={72} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={416} y={118} textAnchor="middle" {...L} fontSize={17}>
+        prediction
+      </text>
+      <text x={416} y={146} textAnchor="middle" fontSize={20} fontWeight={700} fill={RED}>
+        likely to last
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 6. DualStream ---------- */
+function DualStream() {
+  const n = [
+    { x: 70, y: 70 },
+    { x: 190, y: 46 },
+    { x: 140, y: 150 },
+    { x: 290, y: 112 },
+    { x: 410, y: 56 },
+  ];
+  const edges: [number, number][] = [
+    [0, 1],
+    [1, 3],
+    [2, 3],
+    [3, 4],
+  ];
+  return (
+    <Svg title="Brain cells drawn as circles, with arrows showing which cells influence which, and a star-shaped helper cell whose slow signal is filtered out.">
+      {edges.map(([a, b]) => {
+        const A = n[a];
+        const B = n[b];
+        const d = Math.hypot(B.x - A.x, B.y - A.y);
+        const ux = (B.x - A.x) / d;
+        const uy = (B.y - A.y) / d;
+        return <Arrow key={`${a}${b}`} x1={A.x + ux * 20} y1={A.y + uy * 20} x2={B.x - ux * 22} y2={B.y - uy * 22} color={BLUE} />;
+      })}
+      {n.map((c, i) => (
+        <g key={i}>
+          <circle cx={c.x} cy={c.y} r={17} fill="#fff" stroke={INK} strokeWidth={2.2} />
+          {i === 1 || i === 3 ? <circle cx={c.x} cy={c.y} r={7} fill={BLUE} /> : null}
+        </g>
+      ))}
+      <g transform="translate(400 170)">
+        {Array.from({ length: 8 }).map((_, k) => {
+          const a = (k * Math.PI) / 4;
+          return <line key={k} x1={0} y1={0} x2={Math.cos(a) * 26} y2={Math.sin(a) * 26} stroke={MUTED} strokeWidth={2} strokeDasharray="3 3" />;
+        })}
+        <circle r={10} fill="#fff" stroke={MUTED} strokeWidth={2} strokeDasharray="3 3" />
+      </g>
+      <text x={400} y={220} textAnchor="middle" {...L} fontSize={17}>
+        helper cell
+      </text>
+      <text x={14} y={226} {...T} fontWeight={700}>
+        Who influences whom?
+      </text>
+      <text x={14} y={252} {...L}>
+        while ignoring slow helper-cell signals
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 7. ARL pipeline ---------- */
+function Arl() {
+  return (
+    <Svg title="Three steps: raw microscope video, then the activity of each brain cell over time, then a map of which cells influence which.">
+      <rect x={14} y={60} width={120} height={90} rx={6} fill={INK} />
+      {[0, 1, 2, 3, 4].map((k) => (
+        <rect key={`t${k}`} x={22 + k * 23} y={66} width={10} height={7} fill="#fff" />
+      ))}
+      {[0, 1, 2, 3, 4].map((k) => (
+        <rect key={`b${k}`} x={22 + k * 23} y={137} width={10} height={7} fill="#fff" />
+      ))}
+      {[
+        [44, 94],
+        [90, 108],
+        [66, 120],
+        [106, 88],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={5} fill="#ffe9a8" />
+      ))}
+      <Arrow x1={142} y1={105} x2={170} y2={105} color={MUTED} />
+      {[0, 1, 2].map((k) => (
+        <polyline
+          key={k}
+          points={Array.from({ length: 14 })
+            .map((_, i) => {
+              const spike = (i + k * 3) % 6 === 2;
+              return `${180 + i * 9},${80 + k * 28 - (spike ? 18 : 0)}`;
+            })
+            .join(" ")}
           fill="none"
-          stroke={PALE}
-          strokeWidth={1.2}
+          stroke={BLUE}
+          strokeWidth={2}
         />
       ))}
-      {[30, 60, 90, 120, 150].map((deg) => {
-        const a = (deg * Math.PI) / 180;
-        return (
-          <line
-            key={deg}
-            x1={cx}
-            y1={cy}
-            x2={cx - Math.cos(a) * R}
-            y2={cy - Math.sin(a) * R}
-            stroke={PALE}
-            strokeWidth={1.2}
-          />
-        );
-      })}
-      <line x1={14} x2={466} y1={cy} y2={cy} stroke={MUTED} strokeWidth={1} />
-      {targets.map((t, i) => (
-        <circle key={i} cx={t.x} cy={t.y} r={3.4} fill={MUTED} />
+      <Arrow x1={312} y1={105} x2={340} y2={105} color={MUTED} />
+      {[
+        [370, 70],
+        [442, 80],
+        [404, 140],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={13} fill="#fff" stroke={INK} strokeWidth={2} />
       ))}
-      <polyline
-        points={chosen.map((i) => `${targets[i].x},${targets[i].y}`).join(" ")}
-        fill="none"
-        stroke={BLUE}
-        strokeWidth={2}
-      />
-      {chosen.map((i, k) => (
+      <Arrow x1={384} y1={72} x2={426} y2={78} color={BLUE} />
+      <Arrow x1={376} y1={84} x2={396} y2={124} color={BLUE} />
+      <g {...L} fontSize={18} textAnchor="middle">
+        <text x={74} y={180}>microscope video</text>
+        <text x={240} y={180}>each cell’s activity</text>
+        <text x={405} y={180}>who affects whom</text>
+      </g>
+      <text x={240} y={236} textAnchor="middle" fontSize={22} fontWeight={700} fill={INK}>
+        2 TB+ of video processed
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 8. Satellite parked vs working ---------- */
+function Satellite() {
+  const pts = "34,196 90,196 130,186 160,124 175,116 250,116 280,108 300,62 320,54 466,54";
+  return (
+    <Svg title="A satellite's height over time: low and flat while parked, then climbing to a higher working orbit. The model labels each stage.">
+      <rect x={34} y={30} width={140} height={190} fill={SOFT} />
+      <rect x={292} y={30} width={174} height={190} fill="#e6ecf5" />
+      <line x1={34} y1={220} x2={466} y2={220} stroke={MUTED} />
+      <line x1={34} y1={30} x2={34} y2={220} stroke={MUTED} />
+      <polyline points={pts} fill="none" stroke={INK} strokeWidth={3} />
+      <text x={104} y={64} textAnchor="middle" fontSize={20} fontWeight={700} fill={INK}>
+        parked
+      </text>
+      <text x={380} y={96} textAnchor="middle" fontSize={20} fontWeight={700} fill={BLUE}>
+        working
+      </text>
+      <circle cx={302} cy={60} r={7} fill="#fff" stroke={RED} strokeWidth={2.4} />
+      <line x1={298} y1={150} x2={301} y2={70} stroke={RED} strokeWidth={1.2} />
+      <text x={292} y={168} textAnchor="end" fontSize={18} fill={RED}>
+        started its job here
+      </text>
+      <text x={250} y={246} textAnchor="middle" {...L}>
+        time →
+      </text>
+      <text x={40} y={22} {...L} fontSize={17}>
+        height
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 9. Airport outline ---------- */
+function Airport() {
+  const outline = "150,90 260,62 330,88 360,150 300,196 190,206 132,160";
+  return (
+    <Svg title="An airport with a loose dashed box around it that also covers farms and houses, and a tight traced outline from the model.">
+      {[
+        [126, 60],
+        [370, 66],
+        [370, 214],
+        [130, 214],
+      ].map(([x, y], i) => (
         <g key={i}>
-          <circle cx={targets[i].x} cy={targets[i].y} r={11} fill="#fff" stroke={BLUE} strokeWidth={1.8} />
-          <text
-            x={targets[i].x}
-            y={targets[i].y + 5}
-            fontSize={14}
-            textAnchor="middle"
-            fill={BLUE}
-            fontWeight={700}
-          >
+          <rect x={x - 10} y={y - 8} width={20} height={16} fill={SOFT} stroke={MUTED} />
+          <polygon points={`${x - 13},${y - 8} ${x},${y - 18} ${x + 13},${y - 8}`} fill={MUTED} />
+        </g>
+      ))}
+      <rect x={106} y={40} width={280} height={186} fill="none" stroke={MUTED} strokeWidth={2} strokeDasharray="7 6" />
+      <polygon points={outline} fill="#e6ecf5" stroke={BLUE} strokeWidth={3} />
+      <line x1={170} y1={170} x2={320} y2={100} stroke={INK} strokeWidth={10} strokeLinecap="round" />
+      <line x1={170} y1={170} x2={320} y2={100} stroke="#fff" strokeWidth={1.5} strokeDasharray="8 8" />
+      <text x={106} y={30} {...L} fontSize={18}>
+        rough box (also covers houses)
+      </text>
+      <text x={240} y={256} textAnchor="middle" fontSize={19} fontWeight={700} fill={BLUE}>
+        our exact outline
+      </text>
+    </Svg>
+  );
+}
+
+/* ---------- 10. Telescope ---------- */
+function Telescope() {
+  const stars = [
+    [70, 150],
+    [120, 70],
+    [190, 120],
+    [250, 50],
+    [320, 100],
+    [400, 60],
+    [430, 150],
+    [150, 180],
+    [360, 170],
+    [290, 168],
+  ];
+  const order = [0, 2, 3, 4, 5];
+  return (
+    <Svg title="A telescope under the night sky, with numbered stars showing the order the AI chose to look at them.">
+      <rect x={0} y={0} width={480} height={228} fill="#1f2a44" rx={6} />
+      {stars.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={3} fill="#e8e2cf" />
+      ))}
+      <polyline points={order.map((i) => stars[i].join(",")).join(" ")} fill="none" stroke="#9fb6e3" strokeWidth={2} strokeDasharray="5 5" />
+      {order.map((i, k) => (
+        <g key={i}>
+          <circle cx={stars[i][0]} cy={stars[i][1]} r={13} fill="#1f2a44" stroke="#e8e2cf" strokeWidth={1.8} />
+          <text x={stars[i][0]} y={stars[i][1] + 5} textAnchor="middle" fontSize={17} fontWeight={700} fill="#e8e2cf">
             {k + 1}
           </text>
         </g>
       ))}
-      <text x={16} y={258} {...label}>
-        horizon
+      <g transform="translate(240 228)">
+        <rect x={-30} y={-18} width={60} height={18} rx={8} fill="#e8e2cf" />
+        <g transform="rotate(-35)">
+          <rect x={-7} y={-58} width={16} height={50} rx={3} fill="#e8e2cf" />
+        </g>
+      </g>
+      <text x={240} y={256} textAnchor="middle" {...L}>
+        the AI picks what to look at next, all night
       </text>
-    </svg>
+    </Svg>
   );
 }
 
-function VqeFigure() {
-  // Morse-like energy curve: steep wall, minimum, slow rise to a plateau
-  const plot = { x0: 270, x1: 466, y0: 28, y1: 222 };
-  const pts: { x: number; y: number }[] = [];
-  for (let k = 0; k <= 80; k++) {
-    const rr = 0.55 + (k / 80) * 2.6;
-    const e = Math.pow(1 - Math.exp(-1.7 * (rr - 1.1)), 2) - 1; // −1 at minimum
-    if (e > 0.9) continue;
-    pts.push({
-      x: plot.x0 + ((rr - 0.55) / 2.6) * (plot.x1 - plot.x0),
-      y: plot.y0 + ((0.9 - e) / 1.9) * (plot.y1 - plot.y0 - 10),
-    });
+/* ---------- 11. VQE ---------- */
+function Vqe() {
+  const plot = { x0: 280, x1: 466, y0: 40, y1: 220 };
+  const pts: string[] = [];
+  let min = { x: 0, y: 0 };
+  for (let k = 0; k <= 60; k++) {
+    const r = 0.6 + (k / 60) * 2.4;
+    const e = Math.pow(1 - Math.exp(-1.7 * (r - 1.2)), 2) - 1;
+    if (e > 0.8) continue;
+    const x = plot.x0 + ((r - 0.6) / 2.4) * (plot.x1 - plot.x0);
+    const y = plot.y0 + ((0.8 - e) / 1.8) * (plot.y1 - plot.y0 - 20);
+    pts.push(`${x},${y}`);
+    if (y > min.y) min = { x, y };
   }
   return (
-    <svg viewBox="0 0 480 270" role="img" aria-labelledby="vqe-fig-t">
-      <title id="vqe-fig-t">The VQE loop between a quantum computer and a classical optimizer, and the energy curve it traces</title>
-      <defs>
-        <marker id="vqe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,0 L10,5 L0,10 z" fill={BLUE} />
-        </marker>
-      </defs>
-      <g fontSize={16} fill={INK}>
-        <rect x={14} y={40} width={176} height={48} fill="#fff" stroke={INK} strokeWidth={1.2} />
-        <text x={102} y={69} textAnchor="middle">quantum computer</text>
-        <rect x={14} y={170} width={176} height={48} fill="#fff" stroke={INK} strokeWidth={1.2} />
-        <text x={102} y={199} textAnchor="middle">classical optimizer</text>
-      </g>
-      <g fill="none" stroke={BLUE} strokeWidth={1.8} markerEnd="url(#vqe-arrow)">
-        <path d="M 170 90 C 205 115, 205 145, 170 168" />
-        <path d="M 34 168 C 0 145, 0 115, 34 92" />
-      </g>
-      <g {...label}>
-        <text x={204} y={134}>energy</text>
-        <text x={20} y={134} textAnchor="start">θ</text>
-      </g>
-      <line x1={plot.x0} y1={plot.y0 - 8} x2={plot.x0} y2={plot.y1} stroke={MUTED} strokeWidth={1} />
-      <line x1={plot.x0} y1={plot.y1} x2={plot.x1} y2={plot.y1} stroke={MUTED} strokeWidth={1} />
-      <polyline points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={INK} strokeWidth={2} />
-      {pts
-        .filter((_, i) => i % 8 === 3)
-        .map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={4} fill="#fff" stroke={BLUE} strokeWidth={1.8} />
-        ))}
-      <g {...label}>
-        <text x={(plot.x0 + plot.x1) / 2} y={248} textAnchor="middle">
-          interatomic distance
-        </text>
-        <text x={plot.x0 - 8} y={plot.y0 + 4} textAnchor="end">
-          E
-        </text>
-      </g>
-    </svg>
+    <Svg title="A quantum computer measures energy and a regular computer improves the guess, back and forth, until they find the molecule's lowest-energy shape.">
+      <rect x={14} y={30} width={196} height={58} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={112} y={56} textAnchor="middle" {...T} fontWeight={700}>
+        Quantum computer
+      </text>
+      <text x={112} y={78} textAnchor="middle" {...L} fontSize={17}>
+        measures the energy
+      </text>
+      <rect x={14} y={162} width={196} height={58} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={112} y={188} textAnchor="middle" {...T} fontWeight={700}>
+        Regular computer
+      </text>
+      <text x={112} y={210} textAnchor="middle" {...L} fontSize={17}>
+        improves the guess
+      </text>
+      <Arrow x1={164} y1={92} x2={164} y2={156} color={BLUE} />
+      <Arrow x1={60} y1={158} x2={60} y2={94} color={BLUE} />
+      <text x={112} y={130} textAnchor="middle" {...L} fontSize={17}>
+        repeat
+      </text>
+      <line x1={plot.x0} y1={plot.y0 - 10} x2={plot.x0} y2={plot.y1} stroke={MUTED} />
+      <line x1={plot.x0} y1={plot.y1} x2={plot.x1} y2={plot.y1} stroke={MUTED} />
+      <polyline points={pts.join(" ")} fill="none" stroke={INK} strokeWidth={2.6} />
+      <circle cx={min.x} cy={min.y} r={7} fill="#fff" stroke={RED} strokeWidth={2.6} />
+      <text x={min.x + 14} y={min.y + 5} fontSize={19} fontWeight={700} fill={RED}>
+        lowest = stable
+      </text>
+      <text x={(plot.x0 + plot.x1) / 2} y={246} textAnchor="middle" {...L} fontSize={17}>
+        distance between atoms
+      </text>
+      <text x={plot.x0 + 6} y={plot.y0 - 14} {...L} fontSize={17}>
+        energy
+      </text>
+    </Svg>
   );
 }
 
-export function DrawnFigure({ name }: { name: "thesis" | "gtps" | "telescope" | "vqe" }) {
+export function DrawnFigure({ name }: { name: FigureName }) {
   switch (name) {
     case "thesis":
-      return <ThesisFigure />;
+      return <Thesis />;
+    case "think":
+      return <Think />;
+    case "memory":
+      return <Memory />;
+    case "ground":
+      return <Ground />;
     case "gtps":
-      return <GtpsFigure />;
+      return <Gtps />;
+    case "dualstream":
+      return <DualStream />;
+    case "arl":
+      return <Arl />;
+    case "satellite":
+      return <Satellite />;
+    case "airport":
+      return <Airport />;
     case "telescope":
-      return <TelescopeFigure />;
+      return <Telescope />;
     case "vqe":
-      return <VqeFigure />;
+      return <Vqe />;
   }
 }

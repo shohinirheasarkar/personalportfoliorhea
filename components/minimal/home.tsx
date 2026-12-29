@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 
@@ -105,29 +104,17 @@ function ExperienceItem({ item, index }: { item: Experience; index: number }) {
   );
 }
 
-function Figure({ fig, eager }: { fig: Project["figure"]; eager?: boolean }) {
+function Figure({ fig }: { fig: Project["figure"] }) {
   return (
     <figure className={s.figure}>
       <div className={s.figFrame}>
-        {fig.kind === "image" ? (
-          <Image
-            src={fig.src}
-            alt={fig.alt}
-            width={fig.width}
-            height={fig.height}
-            sizes="(min-width: 1100px) 360px, 92vw"
-            priority={eager}
-          />
-        ) : (
-          <DrawnFigure name={fig.name} />
-        )}
+        <DrawnFigure name={fig.name} />
       </div>
-      <figcaption>{fig.caption}</figcaption>
     </figure>
   );
 }
 
-function ProjectCard({ p, eager }: { p: Project; eager?: boolean }) {
+function ProjectCard({ p }: { p: Project }) {
   return (
     <motion.article
       layout="position"
@@ -137,9 +124,17 @@ function ProjectCard({ p, eager }: { p: Project; eager?: boolean }) {
       transition={{ duration: 0.2 }}
       className={`${s.card} ${p.wide ? s.cardWide : ""}`}
     >
-      <Figure fig={p.figure} eager={eager} />
+      <Figure fig={p.figure} />
       <div className={s.cardBody}>
-        <h3 className={s.cardTitle}>{p.title}</h3>
+        <h3 className={s.cardTitle}>
+          {p.title}
+          {p.links.map((l) => (
+            <a key={l.href} className={s.titleLink} href={l.href} target="_blank" rel="noreferrer">
+              {l.label}
+              <span aria-hidden> ↗</span>
+            </a>
+          ))}
+        </h3>
         <p className={s.cardMeta}>
           {p.status && <span className={s.status}>{p.status}</span>}
           {p.context}
@@ -158,15 +153,6 @@ function ProjectCard({ p, eager }: { p: Project; eager?: boolean }) {
           </dl>
         )}
         {p.note && <p className={s.note}>{p.note}</p>}
-        {p.links.length > 0 && (
-          <p className={s.links}>
-            {p.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-                {l.label}
-              </a>
-            ))}
-          </p>
-        )}
       </div>
     </motion.article>
   );
@@ -239,9 +225,12 @@ export function MinimalHome() {
   }, []);
 
   return (
-    <div className={s.page}>
+    <div className={`${s.page} ${s.laid}`}>
       <header className={s.header}>
         <h1 className={s.name}>{person.name}</h1>
+        <div className={s.ornament} aria-hidden>
+          <span />❦<span />
+        </div>
         <p className={s.contact}>
           <a href={`mailto:${person.email}`}>{person.email}</a>
           <span className={s.dot} aria-hidden>·</span>
@@ -398,8 +387,8 @@ export function MinimalHome() {
           </div>
           <motion.div layout className={s.grid}>
             <AnimatePresence mode="popLayout" initial={false}>
-              {shown.map((p, i) => (
-                <ProjectCard key={p.id} p={p} eager={i < 2} />
+              {shown.map((p) => (
+                <ProjectCard key={p.id} p={p} />
               ))}
             </AnimatePresence>
           </motion.div>

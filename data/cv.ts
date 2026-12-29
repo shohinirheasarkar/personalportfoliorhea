@@ -43,11 +43,23 @@ export type Project = {
   note?: string;
   tags: ProjectTag[];
   links: ProjectLink[];
-  figure:
-    | { kind: "image"; src: string; alt: string; caption: string; width: number; height: number }
-    | { kind: "drawn"; name: "thesis" | "gtps" | "telescope" | "vqe"; caption: string };
+  /** Drawn explainer figure; see components/minimal/drawn-figures.tsx. */
+  figure: { name: FigureName; alt: string };
   wide?: boolean;
 };
+
+export type FigureName =
+  | "thesis"
+  | "think"
+  | "memory"
+  | "ground"
+  | "gtps"
+  | "dualstream"
+  | "arl"
+  | "satellite"
+  | "airport"
+  | "telescope"
+  | "vqe";
 
 export const person = {
   name: "Shohini Rhea Sarkar",
@@ -91,10 +103,12 @@ export const experiences: Experience[] = [
     role: "Software Development Engineer Intern",
     place: "San Diego, CA",
     dates: "Jun – Aug 2026",
-    bullets: ["Built an AI agent that turns support tickets into pull requests"],
+    bullets: [
+      "Worked on an AI agent that reads customer support tickets and writes the code fix for engineers to review",
+      "Estimated to save **720 engineering hours a year**",
+    ],
     details: [
-      "Saved an estimated **720 engineering hours a year**",
-      "Built customer-facing APIs that cut the ticket queue by **~15 tickets a month**",
+      "Also built tools that let customers look up their own data, so they stopped needing to file tickets for it: **~15 fewer tickets a month**",
     ],
   },
   {
@@ -103,11 +117,13 @@ export const experiences: Experience[] = [
     role: "Research Fellow",
     place: "Remote",
     dates: "Summer 2026",
-    bullets: ["Patient-similarity model on **14,389** patients’ records"],
+    bullets: [
+      "Built an AI model that predicts whether a patient’s hip pain will go away, trained on **14,389 patients**",
+      "Each prediction shows doctors the most similar past patients, so they can see why",
+    ],
     details: [
-      "Predicted whether hip pain would last, and showed doctors the most similar past patients as evidence",
-      "**Beat autoencoder and metric-learning** baselines",
-      "Paper accepted at an **IEEE BIBM 2026** workshop; poster at the Tensor Lab Symposium",
+      "**More accurate** than two standard methods (autoencoder and metric-learning baselines)",
+      "Paper accepted at **IEEE BIBM 2026**; poster at the Tensor Lab Symposium",
     ],
   },
   {
@@ -116,11 +132,13 @@ export const experiences: Experience[] = [
     role: "Computational Research Intern",
     place: "College Park, MD",
     dates: "Jun – Aug 2025",
-    bullets: ["Turned **2 TB+** of brain-imaging video into neuron spike data"],
+    bullets: [
+      "Built software that turns raw microscope videos of brain cells into data scientists can study (**2 TB+** processed)",
+      "Showed that small early processing choices can **change which brain cells look connected**",
+    ],
     details: [
-      "Built the pipelines for **neuron segmentation** and **spike detection**",
-      "Wrote methods to infer **which neurons influence which**",
-      "Showed that early processing choices **change the connectivity** you find",
+      "That second finding matters for anyone using this kind of data: the answer can depend on the pipeline, not just the brain",
+      "Wrote the methods that estimate **which neurons influence which**",
     ],
   },
   {
@@ -129,11 +147,14 @@ export const experiences: Experience[] = [
     role: "ML Technical Lead",
     place: "College Park, MD",
     dates: "Sep 2024 – May 2025",
-    bullets: ["Led a **10-person** team; accuracy **44% → 76%**"],
+    bullets: [
+      "Led a **10-person** student team on a project for Amazon’s satellite internet program",
+      "Our model nearly doubled accuracy (**44% → 76%**) and became my first-author **IEEE CASE 2026** paper",
+    ],
     details: [
-      "Predicted how tall buildings and trees are around satellite ground stations",
-      "Cut error from **4.67 m to 1.79 m** against the ITU standard",
-      "Became my first-author paper at **IEEE CASE 2026**",
+      "The model predicts how tall the trees and buildings around a satellite ground station are, which decides whether the signal gets blocked",
+      "Average error fell from **4.67 m to 1.79 m** compared with the industry-standard method",
+      "Promoted from ML Engineer to Technical Lead",
     ],
   },
   {
@@ -142,9 +163,12 @@ export const experiences: Experience[] = [
     role: "Data Science Research Intern",
     place: "Chicago, IL",
     dates: "Jun – Aug 2023",
-    bullets: ["Built the **first RL-based telescope scheduling agent**"],
+    bullets: [
+      "Built the **first AI agent** to decide on its own where the telescope should look next",
+      "Goal: catch short-lived events in the sky without a person planning every observation",
+    ],
     details: [
-      "The agent decided where the telescope should point next to catch astronomical events",
+      "The agent learns by trial and error (reinforcement learning); I tested several versions and tuned them to stay reliable over long runs",
     ],
   },
   {
@@ -153,107 +177,82 @@ export const experiences: Experience[] = [
     role: "Quantum Computing Research Intern",
     place: "Berkeley, CA",
     dates: "Jun – Aug 2022",
-    bullets: ["Computed molecular energies on quantum computers with **Qiskit**"],
-    details: ["Ran the variational quantum eigensolver (**VQE**) on **several quantum backends**"],
-  },
-  {
-    id: "sirota",
-    org: "UCSF Sirota Lab, AI4ALL",
-    role: "Research Assistant",
-    place: "San Francisco, CA",
-    dates: "2021",
-    bullets: ["Helped build a classifier for DNA enhancer sequences"],
-    details: ["My first research project"],
+    bullets: [
+      "Calculated the energy of molecules on quantum computers using IBM’s Qiskit",
+      "Tested and compared **several quantum computer backends** to see how their results differed",
+    ],
+    details: [
+      "Used the variational quantum eigensolver (VQE), which splits the work between a quantum computer and a regular one",
+    ],
   },
 ];
 
 export const projects: Project[] = [
   {
     id: "thesis",
-    title: "Peer pressure in AI agent groups",
+    title: "Do AI agents cave to peer pressure?",
     context: "CS Departmental Honors thesis",
     period: "2026 – present",
     status: "Ongoing research",
     summary:
-      "Five AI agents debate a moral question. When one disagrees, does the group change its mind, or does the holdout give in? I’m also looking inside the model to see whether giving in looks different from being convinced.",
+      "Five AI agents discuss a hard moral question. When one disagrees, does it change the others’ minds, or does it give in? I also look inside the AI to see whether giving in looks different from truly being convinced.",
     stats: [
-      { value: "79% → 53%", label: "conformity, with no dissent vs one reasoned dissent" },
-      { value: "16 of 28", label: "times the lone holdout gave in" },
+      { value: "16 of 28", label: "times the agent who disagreed gave in to the group" },
+      { value: "79% → 53%", label: "agents siding with the majority, before vs after one gave a reason to disagree" },
     ],
-    note: "An empty “I have thought about this” worked about as well as a real reason.",
+    note: "Surprise: just saying “I have thought about this” persuaded the group almost as well as a real reason.",
     tags: ["LLM agents", "AI safety", "Interpretability"],
-    links: [{ label: "Code", href: "https://github.com/shohinirheasarkar/AgentSwarmMorality" }],
-    figure: { kind: "drawn", name: "thesis", caption: "Pilot results" },
+    links: [],
+    figure: { name: "thesis", alt: "Five AI agents: four say yes, one says no; afterwards the one who said no switches to yes" },
     wide: true,
   },
   {
     id: "think-earlier",
-    title: "When should a real-time AI agent think?",
+    title: "When should an AI stop and think?",
     context: "ML capstone, Prof. Tom Goldstein",
     period: "Fall 2026",
     summary:
-      "An AI agent plays Freeway, where the cars keep moving while it thinks. Thinking longer backfired; thinking at the right moment worked.",
+      "An AI plays a road-crossing game where the cars keep moving while it thinks. Thinking longer got it hit; thinking ahead, before the hard moment, got it across.",
     stats: [
-      { value: "11 of 12", label: "games crossed safely, vs 2 of 12" },
-      { value: "98%", label: "fewer crashes and tokens" },
+      { value: "11 of 12", label: "games won by thinking ahead, vs 2 of 12 by thinking longer" },
+      { value: "98%", label: "fewer crashes, using 98% less computing" },
     ],
     tags: ["LLM agents", "Reinforcement learning"],
     links: [{ label: "Code", href: "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments" }],
-    figure: {
-      kind: "image",
-      src: "/fig/think.webp",
-      alt: "Bar charts: games crossed and crashes per game for each reasoning strategy",
-      caption: "From our report",
-      width: 880,
-      height: 485,
-    },
+    figure: { name: "think", alt: "Two timelines: thinking long gets hit by a car, thinking early crosses safely" },
   },
   {
     id: "verify-repair",
-    title: "Keeping an AI agent’s memory up to date",
+    title: "Keeping an AI assistant’s memory up to date",
     context: "Graduate course, Prof. Furong Huang",
     period: "Fall 2026",
     summary:
-      "When a fact an agent saved goes out of date, should it double-check every time, or fix the note once? We built a simulator to compare strategies.",
+      "AI assistants remember facts, like where you live. When you move, should the assistant double-check every time it’s asked, or rewrite its note once? We built a simulator to find the cheapest choice.",
     stats: [
-      { value: "7.9–16.6%", label: "cheaper with a rule that predicts which facts get used" },
+      { value: "Up to 17%", label: "less work, by guessing which facts will be asked about again" },
     ],
     tags: ["LLM agents"],
     links: [{ label: "Code", href: "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair" }],
-    figure: {
-      kind: "image",
-      src: "/fig/verify.webp",
-      alt: "Diagram: an agent either re-checks a stale memory or repairs it",
-      caption: "From our report",
-      width: 990,
-      height: 340,
-    },
+    figure: { name: "memory", alt: "A memory note says Boston, the fact changes to Seattle; check every time or fix the note once" },
   },
   {
     id: "case",
-    title: "Choosing sites for satellite ground stations",
+    title: "Finding clear spots for satellite ground stations",
     context: "IEEE CASE 2026, first author",
     period: "2024 – 2025",
     status: "Published",
     summary:
-      "Predicts how tall the buildings and trees around a site are from open map data, so engineers know what might block the signal.",
+      "A ground station needs a clear view of the sky. Our model predicts how tall the nearby trees and buildings are from free map data, so planners can rule out blocked sites without visiting them.",
     stats: [
-      { value: "60%+", label: "less error than the ITU standard" },
-      { value: "1.79 m", label: "average error" },
+      { value: "60%+", label: "smaller error than the industry-standard method" },
+      { value: "1.79 m", label: "typical error in predicted height" },
     ],
     tags: ["Geospatial", "Interpretability"],
     links: [
-      { label: "arXiv", href: "https://arxiv.org/abs/2607.14127" },
+      { label: "Paper", href: "https://arxiv.org/abs/2607.14127" },
       { label: "Demo", href: "https://youtu.be/H3WRpq-XwWA" },
     ],
-    figure: {
-      kind: "image",
-      src: "/fig/case.webp",
-      alt: "Maps of the United States: measured and predicted clutter height",
-      caption: "From the paper",
-      width: 1090,
-      height: 425,
-    },
+    figure: { name: "ground", alt: "A satellite dish whose signal is blocked by a tall tree; the model predicts the tree's height" },
   },
   {
     id: "gtps",
@@ -262,112 +261,87 @@ export const projects: Project[] = [
     period: "Summer 2026",
     status: "Accepted",
     summary:
-      "Predicts whether a patient’s hip pain will last, and shows the most similar past patients so doctors can see why.",
-    stats: [{ value: "14,389", label: "patients’ records" }],
-    note: "Beat autoencoder and metric-learning baselines.",
+      "For a common, stubborn kind of hip pain, our model predicts whether it will last and shows doctors the most similar past patients, so every prediction comes with real cases behind it.",
+    stats: [
+      { value: "14,389", label: "patient records the model learned from" },
+    ],
+    note: "More accurate than two standard methods.",
     tags: ["Healthcare"],
     links: [],
-    figure: { kind: "drawn", name: "gtps", caption: "Schematic" },
+    figure: { name: "gtps", alt: "A new patient linked to three similar past patients, leading to a prediction" },
   },
   {
     id: "dualstream",
-    title: "Which neurons talk to which?",
+    title: "Which brain cells talk to each other?",
     context: "UMD Losert Lab",
     period: "Spring 2026",
     status: "Ongoing research",
     summary:
-      "Reads brain-imaging recordings directly and estimates which neurons influence each other, separating fast neuron signals from slow support-cell signals.",
+      "Brain cells flash when they’re active. From videos of those flashes, our model works out which cells are influencing which, and filters out slow signals from helper cells that can muddy the picture.",
     tags: ["Neuroscience"],
     links: [{ label: "Slides", href: "/research/losertpresospring.pdf" }],
-    figure: {
-      kind: "image",
-      src: "/fig/dualstream.webp",
-      alt: "Pipeline: calcium traces split into fast and slow streams, then a connectivity matrix",
-      caption: "From the lab presentation",
-      width: 750,
-      height: 340,
-    },
+    figure: { name: "dualstream", alt: "Neurons with arrows showing who influences whom, and a helper cell with a slow signal" },
   },
   {
     id: "arl",
-    title: "Neurons and astrocytes in brain imaging",
+    title: "Turning brain videos into data",
     context: "Army Research Laboratory",
     period: "Summer 2025",
     summary:
-      "Cleaned up brain-imaging data and measured how neurons and their support cells (astrocytes) affect each other.",
-    stats: [{ value: "2 TB+", label: "of imaging processed" }],
+      "Built the pipeline from raw microscope video to a map of how brain cells influence each other, then showed how much early choices in that pipeline change the final map.",
+    stats: [{ value: "2 TB+", label: "of microscope video processed" }],
     tags: ["Neuroscience"],
     links: [{ label: "Poster", href: "/research/arlposter.pdf" }],
-    figure: {
-      kind: "image",
-      src: "/fig/arl.webp",
-      alt: "Poster panel linking experiments, analysis and computation",
-      caption: "From the poster",
-      width: 1030,
-      height: 935,
-    },
+    figure: { name: "arl", alt: "Three steps: microscope video, activity of each cell, map of influences" },
   },
   {
     id: "leo-dashboard",
     title: "Telling when a satellite starts working",
     context: "UMD App Dev Club × Amazon",
     period: "Fall 2024",
-    summary: "Classifies whether a satellite is still parked or in normal operation from its orbit history.",
-    stats: [{ value: "97%", label: "accuracy" }],
+    summary:
+      "New satellites wait in a low “parking” orbit, then climb to start their job. Our model reads a satellite’s height over time and tells which stage it’s in.",
+    stats: [{ value: "97%", label: "of satellites labelled correctly" }],
     tags: ["Geospatial"],
     links: [{ label: "Slides", href: "/research/amznfalldemo24.pdf" }],
-    figure: {
-      kind: "image",
-      src: "/fig/leo.webp",
-      alt: "A satellite's altitude over time, coloured parked or station-keeping",
-      caption: "From the demo",
-      width: 1097,
-      height: 580,
-    },
+    figure: { name: "satellite", alt: "Satellite height over time: low and flat while parked, then climbing to its working orbit" },
   },
   {
     id: "airport",
-    title: "Outlining airports from satellite images",
+    title: "Outlining airports from satellite photos",
     context: "UMD App Dev Club × Amazon",
     period: "Fall 2025",
-    summary: "Draws an airport’s exact boundary from just its coordinates, instead of a rough box.",
+    summary:
+      "Given only an airport’s location, our model traces its exact outline from satellite photos. A simple box would also cover the farms and houses around it.",
     stats: [
-      { value: "0.90+", label: "overlap with the true boundary (IoU)" },
-      { value: "< 5 min", label: "per airport" },
+      { value: "90%+", label: "match with the true outline" },
+      { value: "< 5 min", label: "per airport, instead of tracing by hand" },
     ],
     tags: ["Computer vision", "Geospatial"],
     links: [{ label: "Slides", href: "https://www.canva.com/design/DAG6-lPOWlk/0AakfvzyyXHSIFPYcYYzZg/view" }],
-    figure: {
-      kind: "image",
-      src: "/fig/airport.webp",
-      alt: "Satellite image of an airport next to its boundary mask",
-      caption: "From the demo",
-      width: 1013,
-      height: 513,
-    },
+    figure: { name: "airport", alt: "An airport with a loose dashed box around it and a tight traced outline" },
   },
   {
     id: "telescope",
-    title: "Teaching a telescope where to look",
+    title: "Teaching a telescope where to look next",
     context: "UChicago DSI / Fermilab",
     period: "Summer 2023",
     summary:
-      "A reinforcement-learning agent picks the telescope’s next target based on science goals and the changing sky.",
-    note: "Built the first RL-based telescope scheduling agent.",
+      "A telescope can look at only one patch of sky at a time. I built an AI that learns, by trial and error, which target to look at next as the night goes on.",
     tags: ["Reinforcement learning"],
-    links: [{ label: "Profile", href: "https://datascience.uchicago.edu/people/shohini-sarkar/" }],
-    figure: { kind: "drawn", name: "telescope", caption: "Schematic" },
+    links: [],
+    figure: { name: "telescope", alt: "A telescope under the night sky, with numbered targets in the order the AI chose" },
   },
   {
     id: "vqe",
-    title: "Simulating molecules on quantum computers",
+    title: "Calculating molecules on quantum computers",
     context: "Lawrence Berkeley National Laboratory",
     period: "Summer 2022",
     summary:
-      "Used the variational quantum eigensolver in Qiskit to find molecules’ lowest energies, and compared results across quantum hardware.",
+      "A molecule’s lowest-energy shape tells chemists how it behaves. I ran this calculation with a quantum computer and a regular computer taking turns, and compared several quantum machines.",
     tags: ["Quantum"],
     links: [{ label: "Slides", href: "/research/lbnlpreso.pdf" }],
-    figure: { kind: "drawn", name: "vqe", caption: "Schematic" },
+    figure: { name: "vqe", alt: "A quantum computer and a regular computer taking turns, finding the lowest point of an energy curve" },
   },
 ];
 
