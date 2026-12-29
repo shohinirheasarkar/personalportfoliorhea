@@ -4,6 +4,8 @@
 
 import type { FigureName } from "@/data/cv";
 
+import s from "./minimal.module.css";
+
 const INK = "#2a2723";
 const MUTED = "#857e72";
 const BLUE = "#2b4a86";
@@ -36,9 +38,9 @@ function Arrow({ x1, y1, x2, y2, color = INK }: { x1: number; y1: number; x2: nu
 }
 
 /** A small robot head: rounded square with two eyes. */
-function Bot({ x, y, color, hollow }: { x: number; y: number; color: string; hollow?: boolean }) {
+function Bot({ x, y, color, hollow, delay = 0 }: { x: number; y: number; color: string; hollow?: boolean; delay?: number }) {
   return (
-    <g>
+    <g className={s.bob} style={{ animationDelay: `${delay}s` }}>
       <line x1={x} y1={y - 17} x2={x} y2={y - 23} stroke={color} strokeWidth={1.8} />
       <circle cx={x} cy={y - 25} r={2.6} fill={color} />
       <rect x={x - 15} y={y - 17} width={30} height={26} rx={7} fill={hollow ? "#fff" : color} stroke={color} strokeWidth={2} />
@@ -80,7 +82,7 @@ function Thesis() {
       {xs.map((x, i) => (
         <g key={x}>
           <Bubble x={x} y={92} text={i === 4 ? "No" : "Yes"} color={i === 4 ? RED : BLUE} />
-          <Bot x={x} y={150} color={i === 4 ? RED : BLUE} />
+          <Bot x={x} y={150} color={i === 4 ? RED : BLUE} delay={i * 0.3} />
         </g>
       ))}
       <Arrow x1={226} y1={130} x2={258} y2={130} color={MUTED} />
@@ -89,15 +91,24 @@ function Thesis() {
       </text>
       {xs.map((x, i) => (
         <g key={`r${x}`}>
-          <Bubble x={x + 246} y={92} text="Yes" color={BLUE} />
-          <Bot x={x + 246} y={150} color={i === 4 ? RED : BLUE} />
+          {i === 4 ? (
+            <>
+              <Bubble x={x + 246} y={92} text="No" color={RED} />
+              <g className={s.flip}>
+                <Bubble x={x + 246} y={92} text="Yes" color={BLUE} />
+              </g>
+            </>
+          ) : (
+            <Bubble x={x + 246} y={92} text="Yes" color={BLUE} />
+          )}
+          <Bot x={x + 246} y={150} color={i === 4 ? RED : BLUE} delay={0.15 + i * 0.3} />
         </g>
       ))}
       <text x={240} y={214} textAnchor="middle" fontSize={24} fontWeight={700} fill={INK}>
         16 out of 28 times
       </text>
       <text x={240} y={248} textAnchor="middle" {...L}>
-        Convinced, or just going along? That’s what I test.
+        Convinced or just going along? That’s what I want to test.
       </text>
     </Svg>
   );
@@ -123,9 +134,11 @@ function Think() {
         </text>
       ) : (
         <g>
+          <g className={s.drive}>
           <rect x={360} y={y - 6} width={44} height={20} rx={6} fill={RED} />
           <circle cx={370} cy={y + 16} r={4.5} fill={INK} />
           <circle cx={394} cy={y + 16} r={4.5} fill={INK} />
+          </g>
           <text x={466} y={y + 12} textAnchor="end" fontSize={20} fontWeight={700} fill={RED}>
             hit ✗
           </text>
@@ -208,7 +221,7 @@ function Ground() {
         <line x1={0} y1={0} x2={0} y2={-30} stroke={INK} strokeWidth={3} />
         <path d="M -24 -44 Q 0 -10 24 -50 Z" fill="#fff" stroke={INK} strokeWidth={2.4} />
       </g>
-      <line x1={68} y1={182} x2={392} y2={48} stroke={BLUE} strokeWidth={2} strokeDasharray="6 5" />
+      <line className={s.dash} x1={68} y1={182} x2={392} y2={48} stroke={BLUE} strokeWidth={2} strokeDasharray="6 5" />
       <rect x={196} y={164} width={10} height={62} fill={INK} />
       <circle cx={201} cy={140} r={34} fill="#fff" stroke={INK} strokeWidth={2.2} />
       <text x={192} y={150} fontSize={26} fontWeight={700} fill={RED}>
@@ -221,7 +234,7 @@ function Ground() {
         how tall?
       </text>
       <text x={240} y={256} textAnchor="middle" {...L}>
-        predicted from free map data, no site visit
+        predicted from geodata, without a physical site visit
       </text>
     </Svg>
   );
@@ -388,12 +401,12 @@ function Satellite() {
         parked
       </text>
       <text x={380} y={96} textAnchor="middle" fontSize={20} fontWeight={700} fill={BLUE}>
-        working
+        station keeping
       </text>
       <circle cx={302} cy={60} r={7} fill="#fff" stroke={RED} strokeWidth={2.4} />
       <line x1={298} y1={150} x2={301} y2={70} stroke={RED} strokeWidth={1.2} />
       <text x={292} y={168} textAnchor="end" fontSize={18} fill={RED}>
-        started its job here
+        changed state here
       </text>
       <text x={250} y={246} textAnchor="middle" {...L}>
         time →
@@ -454,9 +467,9 @@ function Telescope() {
     <Svg title="A telescope under the night sky, with numbered stars showing the order the AI chose to look at them.">
       <rect x={0} y={0} width={480} height={228} fill="#1f2a44" rx={6} />
       {stars.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={3} fill="#e8e2cf" />
+        <circle key={i} className={s.twinkle} style={{ animationDelay: `${(i * 0.37) % 3}s` }} cx={x} cy={y} r={3} fill="#e8e2cf" />
       ))}
-      <polyline points={order.map((i) => stars[i].join(",")).join(" ")} fill="none" stroke="#9fb6e3" strokeWidth={2} strokeDasharray="5 5" />
+      <polyline points={order.map((i) => stars[i].join(",")).join(" ")} fill="none" stroke="#9fb6e3" strokeWidth={2} strokeDasharray="5 5" className={s.dash} />
       {order.map((i, k) => (
         <g key={i}>
           <circle cx={stars[i][0]} cy={stars[i][1]} r={13} fill="#1f2a44" stroke="#e8e2cf" strokeWidth={1.8} />
