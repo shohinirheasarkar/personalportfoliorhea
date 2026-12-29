@@ -1,13 +1,13 @@
-import { HeroSection } from "@/components/home/hero-section";
-import { ThesisSection } from "@/components/home/thesis-section";
-import { TimelineSection } from "@/components/home/timeline-section";
+import type { Metadata } from "next";
+
+import { MinimalHome } from "@/components/minimal/home";
+
+export const metadata: Metadata = {
+  title: { absolute: "Shohini Rhea Sarkar" },
+  description:
+    "Shohini Rhea Sarkar: computer science student at the University of Maryland working on ML engineering, AI safety and applied research.",
+};
 
 export default function HomePage() {
-  return (
-    <>
-      <HeroSection />
-      <ThesisSection />
-      <TimelineSection />
-    </>
-  );
+  return <MinimalHome />;
 }
