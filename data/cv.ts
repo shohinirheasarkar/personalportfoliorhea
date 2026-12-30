@@ -91,7 +91,7 @@ export const publications = [
     title:
       "Learning Patient Similarity for Personalized Outcome Estimation in Greater Trochanteric Pain Syndrome",
     venue: "IEEE BIBM Workshop on Representation Learning for Precision Diagnostics in Biomedicine (RLPD-Bio), 2026",
-    note: "Accepted, pending publication",
+    note: "Accepted, presented in Dec 2026",
     href: "",
   },
 ];
@@ -218,7 +218,10 @@ export const projects: Project[] = [
       { value: "98%", label: "fewer crashes, using 98% fewer reasoning tokens" },
     ],
     tags: ["LLM agents", "Reinforcement learning"],
-    links: [{ label: "Code", href: "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments" }],
+    links: [
+      { label: "Paper", href: "/papers/think-earlier-not-longer.pdf" },
+      { label: "Code", href: "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments" },
+    ],
     figure: { name: "think", alt: "Two timelines: thinking long gets hit by a car, thinking early crosses safely" },
   },
   {
@@ -232,7 +235,10 @@ export const projects: Project[] = [
       { value: "Up to 17%", label: "less work, by using an algorithm to determine which facts will be asked about again" },
     ],
     tags: ["LLM agents"],
-    links: [{ label: "Code", href: "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair" }],
+    links: [
+      { label: "Paper", href: "/papers/verify-or-repair-memory.pdf" },
+      { label: "Code", href: "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair" },
+    ],
     figure: { name: "memory", alt: "A memory note says Boston, the fact changes to Seattle; check every time or fix the note once" },
   },
   {
@@ -393,12 +399,12 @@ export const leadership = [
   {
     title: "Alpha Omega Epsilon",
     role: "Professional Chair",
-    text: "Ran resume reviews and interview prep, and hosted events with recruiters from Uber, Amazon, Accenture and EY.",
+    text: "Ran resume reviews and interview prep, and hosted events with recruiters from Deloitte, Accenture and E&Y.",
   },
   {
     title: "Maryland AI Safety Initiative",
     role: "Fellow",
-    text: "Helped run the weekly reading group and worked on AI safety projects.",
+    text: "Discussed readings on AI safety, contributed to strategies for AI harm reduction, and began developing my honors thesis on morality in agent swarms.",
   },
 ];
 

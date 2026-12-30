@@ -21,7 +21,6 @@ import {
 import { jokes } from "@/data/jokes";
 
 import { DrawnFigure } from "./drawn-figures";
-import { signatureFont } from "./signature-font";
 import s from "./minimal.module.css";
 
 /** Renders **key** spans as highlighted bold text. */
@@ -116,11 +115,22 @@ function Figure({ fig }: { fig: Project["figure"] }) {
   );
 }
 
+function PaperIcon() {
+  return (
+    <svg className={s.paperIcon} viewBox="0 0 16 20" aria-hidden>
+      <path d="M2 1h8l4 4v14H2z" fill="#fffdf8" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M10 1v4h4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M5 9h6M5 12h6M5 15h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function TitleLinks({ p }: { p: Project }) {
   return (
     <>
       {p.links.map((l) => (
         <a key={l.href} className={s.titleLink} href={l.href} target="_blank" rel="noreferrer">
+          {l.label === "Paper" && <PaperIcon />}
           {l.label}
           <span aria-hidden> ↗</span>
         </a>
@@ -336,7 +346,7 @@ export function MinimalHome() {
         <h1 className={s.name}>{person.name}</h1>
         <div className={s.ornament} aria-hidden>
           <span className={s.rule} />
-          <span className={`${s.sig} ${signatureFont.className}`}>S.R.S</span>
+          <span className={s.sig}>s.r.s</span>
           <span className={s.rule} />
         </div>
         <p className={s.contact}>

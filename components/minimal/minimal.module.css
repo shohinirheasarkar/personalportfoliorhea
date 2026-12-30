@@ -497,6 +497,13 @@
   letter-spacing: -0.005em;
   margin: 0;
 }
+.paperIcon {
+  display: inline-block;
+  width: 0.8em;
+  height: 1em;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
 .titleLink {
   display: inline-block;
   margin-left: 10px;
@@ -756,13 +763,13 @@
 /* ---------- signature ---------- */
 .sig {
   display: inline-block;
-  font-size: 32px;
+  font-size: 24px;
   line-height: 1;
+  letter-spacing: 0.06em;
   color: #9b2c24;
-  padding: 0 8px 0 4px;
-  margin-top: 2px;
+  padding: 0 6px 2px;
   clip-path: inset(-20% 100% -20% 0);
-  animation: write 1.8s 0.45s cubic-bezier(0.55, 0.1, 0.35, 1) forwards;
+  animation: write 1.2s 0.45s cubic-bezier(0.55, 0.1, 0.35, 1) forwards;
 }
 @keyframes write {
   to {
