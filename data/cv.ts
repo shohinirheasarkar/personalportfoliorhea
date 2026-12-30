@@ -218,7 +218,10 @@ export const projects: Project[] = [
       { value: "98%", label: "fewer crashes, using 98% fewer reasoning tokens" },
     ],
     tags: ["LLM agents", "Reinforcement learning"],
-    links: [{ label: "Code", href: "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments" }],
+    links: [
+      { label: "Paper", href: "/papers/think-earlier-not-longer.pdf" },
+      { label: "Code", href: "https://github.com/Nav1919/ReasoningEffortInDynamicEnvironments" },
+    ],
     figure: { name: "think", alt: "Two timelines: thinking long gets hit by a car, thinking early crosses safely" },
   },
   {
@@ -232,7 +235,10 @@ export const projects: Project[] = [
       { value: "Up to 17%", label: "less work, by using an algorithm to determine which facts will be asked about again" },
     ],
     tags: ["LLM agents"],
-    links: [{ label: "Code", href: "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair" }],
+    links: [
+      { label: "Paper", href: "/papers/verify-or-repair-memory.pdf" },
+      { label: "Code", href: "https://github.com/shohinirheasarkar/ShouldAgentsVerifyOrRepair" },
+    ],
     figure: { name: "memory", alt: "A memory note says Boston, the fact changes to Seattle; check every time or fix the note once" },
   },
   {
