@@ -21,7 +21,6 @@ import {
 import { jokes } from "@/data/jokes";
 
 import { DrawnFigure } from "./drawn-figures";
-import { signatureFont } from "./signature-font";
 import s from "./minimal.module.css";
 
 /** Renders **key** spans as highlighted bold text. */
@@ -336,7 +335,7 @@ export function MinimalHome() {
         <h1 className={s.name}>{person.name}</h1>
         <div className={s.ornament} aria-hidden>
           <span className={s.rule} />
-          <span className={`${s.sig} ${signatureFont.className}`}>S.R.S</span>
+          <span className={s.sig}>s.r.s</span>
           <span className={s.rule} />
         </div>
         <p className={s.contact}>

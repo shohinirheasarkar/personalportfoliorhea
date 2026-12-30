@@ -501,7 +501,7 @@ function Telescope() {
 
 /* ---------- 11. VQE ---------- */
 function Vqe() {
-  const plot = { x0: 262, x1: 470, y0: 40, y1: 220 };
+  const plot = { x0: 290, x1: 466, y0: 52, y1: 206 };
   const pts: string[] = [];
   let min = { x: 0, y: 0 };
   for (let k = 0; k <= 60; k++) {
@@ -509,42 +509,45 @@ function Vqe() {
     const e = Math.pow(1 - Math.exp(-1.7 * (r - 1.2)), 2) - 1;
     if (e > 0.8) continue;
     const x = plot.x0 + ((r - 0.6) / 2.4) * (plot.x1 - plot.x0);
-    const y = plot.y0 + ((0.8 - e) / 1.8) * (plot.y1 - plot.y0 - 20);
+    const y = plot.y0 + ((0.8 - e) / 1.8) * 108;
     pts.push(`${x},${y}`);
     if (y > min.y) min = { x, y };
   }
   return (
     <Svg title="A quantum computer measures energy and a regular computer improves the guess, back and forth, until they find the molecule's lowest-energy shape.">
-      <rect x={8} y={30} width={218} height={60} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
-      <text x={117} y={56} textAnchor="middle" {...T} fontWeight={700}>
+      <rect x={16} y={40} width={196} height={54} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={114} y={64} textAnchor="middle" fontSize={18} fontWeight={700} fill={INK}>
         Quantum computer
       </text>
-      <text x={117} y={79} textAnchor="middle" {...L} fontSize={17}>
+      <text x={114} y={84} textAnchor="middle" {...L} fontSize={15}>
         measures the energy
       </text>
-      <rect x={8} y={160} width={218} height={60} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
-      <text x={117} y={186} textAnchor="middle" {...T} fontWeight={700}>
+      <rect x={16} y={176} width={196} height={54} rx={8} fill="#fff" stroke={INK} strokeWidth={1.6} />
+      <text x={114} y={200} textAnchor="middle" fontSize={18} fontWeight={700} fill={INK}>
         Regular computer
       </text>
-      <text x={117} y={209} textAnchor="middle" {...L} fontSize={17}>
+      <text x={114} y={220} textAnchor="middle" {...L} fontSize={15}>
         improves the guess
       </text>
-      <Arrow x1={164} y1={92} x2={164} y2={156} color={BLUE} />
-      <Arrow x1={60} y1={158} x2={60} y2={94} color={BLUE} />
-      <text x={117} y={130} textAnchor="middle" {...L} fontSize={17}>
+      <Arrow x1={160} y1={100} x2={160} y2={170} color={BLUE} />
+      <Arrow x1={68} y1={170} x2={68} y2={100} color={BLUE} />
+      <text x={114} y={140} textAnchor="middle" {...L} fontSize={15}>
         repeat
       </text>
-      <line x1={plot.x0} y1={plot.y0 - 10} x2={plot.x0} y2={plot.y1} stroke={MUTED} />
+      <line x1={plot.x0} y1={plot.y0 - 12} x2={plot.x0} y2={plot.y1} stroke={MUTED} />
       <line x1={plot.x0} y1={plot.y1} x2={plot.x1} y2={plot.y1} stroke={MUTED} />
-      <polyline points={pts.join(" ")} fill="none" stroke={INK} strokeWidth={2.6} />
-      <circle cx={min.x} cy={min.y} r={7} fill="#fff" stroke={RED} strokeWidth={2.6} />
-      <text x={min.x + 14} y={min.y + 5} fontSize={19} fontWeight={700} fill={RED}>
-        lowest = stable
+      <polyline points={pts.join(" ")} fill="none" stroke={INK} strokeWidth={2.4} />
+      <circle cx={min.x} cy={min.y} r={6} fill="#fff" stroke={RED} strokeWidth={2.4} />
+      <text x={min.x + 12} y={min.y + 22} fontSize={15} fontWeight={700} fill={RED}>
+        lowest energy
       </text>
-      <text x={(plot.x0 + plot.x1) / 2} y={246} textAnchor="middle" {...L} fontSize={17}>
+      <text x={min.x + 12} y={min.y + 38} fontSize={14} fill={RED} fontStyle="italic">
+        = most stable
+      </text>
+      <text x={(plot.x0 + plot.x1) / 2} y={232} textAnchor="middle" {...L} fontSize={15}>
         distance between atoms
       </text>
-      <text x={plot.x0 + 6} y={plot.y0 - 14} {...L} fontSize={17}>
+      <text x={plot.x0 + 6} y={plot.y0 - 18} {...L} fontSize={15}>
         energy
       </text>
     </Svg>
